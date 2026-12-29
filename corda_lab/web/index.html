@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="it">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Corda | Modelli fisici</title>
+  <title>Corda | Physical modelling</title>
   <link rel="icon" href="/logo.svg">
   <link rel="stylesheet" href="/app.css">
   <script defer src="/app.js"></script>
@@ -13,159 +13,159 @@
     <div class="topline">
       <div class="identity">
         <img src="/logo.svg" alt="" width="42" height="42">
-        <h1>CORDA<span>Modelli fisici</span></h1>
+        <h1>CORDA<span>Physical modelling</span></h1>
       </div>
-      <div class="stato" data-modo="attesa"><strong id="stato" role="status">Avvio…</strong></div>
+      <div class="status" data-mode="waiting"><strong id="status" role="status">Starting…</strong></div>
       <div class="preset-strip">
-        <label for="preset">Configurazione</label>
+        <label for="preset">Preset</label>
         <select id="preset"></select>
-        <button id="salva" type="button">Salva…</button>
-        <button id="apri" type="button" title="Apre una configurazione .json o un banco .gbk">Apri file…</button>
+        <button id="save" type="button">Save…</button>
+        <button id="open" type="button" title="Load a JSON preset or a GBK bank">Open file…</button>
         <input id="file" type="file" accept=".json,.gbk" hidden>
       </div>
-      <div class="gruppo">
-        <button id="annulla" type="button" title="Annulla l'ultima modifica" aria-label="Annulla">↶</button>
-        <button id="ripeti" type="button" title="Ripristina la modifica annullata" aria-label="Ripristina">↷</button>
+      <div class="group">
+        <button id="cancel" type="button" title="Undo last change" aria-label="Undo">↶</button>
+        <button id="redo" type="button" title="Redo last change" aria-label="Redo">↷</button>
       </div>
-      <div class="gruppo" role="group" aria-label="Confronto tra due configurazioni">
+      <div class="group" role="group" aria-label="Compare two presets">
         <div class="segments ab">
           <label class="segment"><input type="radio" name="ab" value="0" checked><span>A</span></label>
           <label class="segment"><input type="radio" name="ab" value="1"><span>B</span></label>
         </div>
-        <button id="copia" type="button" title="Copia la configurazione attiva nell'altra memoria">A → B</button>
+        <button id="copy" type="button" title="Copy the active preset to the other slot">A → B</button>
       </div>
-      <button id="esporta" class="primary" type="button">Esporta banco…</button>
+      <button id="export_bank" class="primary" type="button">Export bank…</button>
       <div class="master-control" id="master"></div>
-      <div class="meter" title="Livello di uscita"><i id="meter"></i></div>
-      <button id="zitto" type="button" class="danger" title="Ferma subito tutte le note">Silenzio</button>
+      <div class="meter" title="Output level"><i id="meter"></i></div>
+      <button id="mute" type="button" class="danger" title="Stop all notes immediately">Panic</button>
     </div>
-    <p id="avviso" role="status" aria-live="polite"></p>
+    <p id="notice" role="status" aria-live="polite"></p>
   </header>
 
   <main>
     <div class="synth-grid">
-      <section class="module eccitazione">
-        <header><h2>Eccitazione</h2><span>effetto immediato</span></header>
-        <div data-slot="ecc_tipo"></div>
-        <figure class="graph"><canvas id="g-colpo" role="img" aria-label="Forma del colpo"></canvas><figcaption id="c-colpo"></figcaption></figure>
+      <section class="module excitation">
+        <header><h2>Excitation</h2><span>live</span></header>
+        <div data-slot="excitation_type"></div>
+        <figure class="graph"><canvas id="g-strike" role="img" aria-label="Excitation shape"></canvas><figcaption id="c-strike"></figcaption></figure>
         <div class="knobs k6">
-          <div data-slot="forza"></div><div data-slot="contatto_bassi"></div><div data-slot="contatto_acuti"></div>
-          <div data-slot="forma"></div><div data-slot="dinamica"></div><div data-slot="taglio"></div>
+          <div data-slot="force"></div><div data-slot="bass_contact"></div><div data-slot="treble_contact"></div>
+          <div data-slot="shape"></div><div data-slot="dynamics"></div><div data-slot="cutoff"></div>
         </div>
       </section>
 
-      <section class="module corde">
-        <header><h2>Corde</h2><span>ricalcola le note</span></header>
-        <div class="due"><div data-slot="scala"></div><div data-slot="corde"></div></div>
-        <figure class="graph"><canvas id="g-corda" role="img" aria-label="Corda e punto di battuta"></canvas><figcaption id="c-corda"></figcaption></figure>
+      <section class="module strings">
+        <header><h2>Strings</h2><span>rebuilds notes</span></header>
+        <div class="pair"><div data-slot="scale"></div><div data-slot="strings"></div></div>
+        <figure class="graph"><canvas id="g-string" role="img" aria-label="String and excitation point"></canvas><figcaption id="c-string"></figcaption></figure>
         <div class="knobs k7">
-          <div data-slot="lunghezza"></div><div data-slot="tensione"></div><div data-slot="rigidita"></div>
-          <div data-slot="scordatura"></div><div data-slot="battuta_bassi"></div><div data-slot="battuta_acuti"></div>
-          <div data-slot="la4"></div>
+          <div data-slot="length"></div><div data-slot="tension"></div><div data-slot="stiffness"></div>
+          <div data-slot="detuning"></div><div data-slot="bass_position"></div><div data-slot="treble_position"></div>
+          <div data-slot="a4"></div>
         </div>
       </section>
 
-      <section class="module tavola">
-        <header><h2>Tavola armonica</h2><span id="n-modi"></span></header>
-        <div data-slot="tavola"></div>
-        <figure class="graph"><canvas id="g-tavola" role="img" aria-label="Risposta della tavola"></canvas><figcaption>Radiazione · dB</figcaption></figure>
+      <section class="module soundboard">
+        <header><h2>Soundboard</h2><span id="n-modes"></span></header>
+        <div data-slot="soundboard"></div>
+        <figure class="graph"><canvas id="g-soundboard" role="img" aria-label="Soundboard response"></canvas><figcaption>Radiation · dB</figcaption></figure>
         <div class="knobs k6">
-          <div data-slot="mobilita"></div><div data-slot="q_tavola"></div><div data-slot="prima_risonanza"></div>
-          <div data-slot="spaziatura"></div><div data-slot="apertura"></div><div data-slot="variante"></div>
+          <div data-slot="mobility"></div><div data-slot="board_q"></div><div data-slot="first_resonance"></div>
+          <div data-slot="spacing"></div><div data-slot="width"></div><div data-slot="seed"></div>
         </div>
       </section>
 
-      <section class="module smorzamento">
-        <header><h2>Smorzamento</h2><span></span></header>
+      <section class="module damping">
+        <header><h2>Damping</h2><span></span></header>
         <div class="knobs k4">
-          <div data-slot="perdite"></div><div data-slot="perdite_acute"></div>
-          <div data-slot="rilascio"></div><div data-slot="senza_smorzatore"></div>
+          <div data-slot="losses"></div><div data-slot="treble_losses"></div>
+          <div data-slot="release"></div><div data-slot="undamped_from"></div>
         </div>
-        <div class="sotto" data-slot="simpatia"></div>
+        <div class="below" data-slot="sympathetic"></div>
       </section>
 
-      <section class="module livelli">
-        <header><h2>Livelli</h2><span></span></header>
+      <section class="module levels">
+        <header><h2>Levels</h2><span></span></header>
         <div class="knobs k3">
-          <div data-slot="uniforma"></div><div data-slot="pendenza"></div><div data-slot="durata"></div>
+          <div data-slot="leveling"></div><div data-slot="tilt"></div><div data-slot="duration"></div>
         </div>
       </section>
 
-      <section class="module analisi">
-        <header><h2>Analisi</h2><span id="dati">Suona una nota</span></header>
-        <div class="grafici">
-          <figure class="graph"><canvas id="g-spettro" role="img" aria-label="Spettro del primo secondo"></canvas><figcaption>Spettro, primo secondo · dB</figcaption></figure>
-          <figure class="graph"><canvas id="g-inviluppo" role="img" aria-label="Decadimento della nota"></canvas><figcaption>Decadimento · dB</figcaption></figure>
+      <section class="module analysis">
+        <header><h2>Analysis</h2><span id="data">Play a note</span></header>
+        <div class="charts">
+          <figure class="graph"><canvas id="g-spectrum" role="img" aria-label="First-second spectrum"></canvas><figcaption>Spectrum, first second · dB</figcaption></figure>
+          <figure class="graph"><canvas id="g-envelope" role="img" aria-label="Note decay"></canvas><figcaption>Decay · dB</figcaption></figure>
         </div>
-        <dl id="misure"></dl>
+        <dl id="measurements"></dl>
       </section>
     </div>
   </main>
 
-  <section class="keyboard-panel" aria-label="Tastiera">
+  <section class="keyboard-panel" aria-label="Keyboard">
     <div class="keyboard-header">
-      <h2>Tastiera</h2><span>La0–Do8 · 88 tasti</span><span id="pronte"></span>
+      <h2>Keyboard</h2><span>A0–C8 · 88 keys</span><span id="readyCount"></span>
       <div class="keyboard-actions">
-        <label title="Il volume segue l'altezza del clic sul tasto: piu' in basso, piu' forte"><input id="tocco" type="checkbox"> Tocco dal punto del clic</label>
-        <label title="Dopo ogni modifica risuona l'ultima nota"><input id="riascolta" type="checkbox" checked> Riascolta dopo le modifiche</label>
-        <label><input id="pedale" type="checkbox"> Pedale</label>
-        <button id="ott-giu" type="button">− Ott</button>
-        <button id="ott-su" type="button">+ Ott</button>
-        <details id="midi" data-modo="spento">
-          <summary><span id="midi-stato">MIDI</span></summary>
-          <div class="pannello">
+        <label title="Click lower on a key to play louder"><input id="touch" type="checkbox"> Click velocity</label>
+        <label title="Replay the last note after editing"><input id="preview" type="checkbox" checked> Replay edits</label>
+        <label><input id="pedal" type="checkbox"> Sustain</label>
+        <button id="oct-down" type="button">− Oct</button>
+        <button id="oct-up" type="button">+ Oct</button>
+        <details id="midi" data-mode="off">
+          <summary><span id="midi-status">MIDI</span></summary>
+          <div class="panel">
             <p id="midi-info"></p>
-            <button id="midi-collega" type="button">Collega</button>
-            <div id="midi-opzioni" hidden>
-              <label>Dispositivo<select id="midi-porta"></select></label>
-              <label>Canale<select id="midi-canale"></select></label>
-              <label>Risposta al tocco<select id="midi-curva">
-                <option value="0.6">Morbida: basta poco per suonare forte</option>
-                <option value="1" selected>Lineare</option>
-                <option value="1.6">Dura: serve più energia</option>
-                <option value="0">Fissa: usa la manopola Forza</option></select></label>
+            <button id="midi-connect" type="button">Connect</button>
+            <div id="midi-options" hidden>
+              <label>Device<select id="midi-port"></select></label>
+              <label>Channel<select id="midi-channel"></select></label>
+              <label>Velocity curve<select id="midi-curve">
+                <option value="0.6">Soft touch</option>
+                <option value="1" selected>Linear</option>
+                <option value="1.6">Hard touch</option>
+                <option value="0">Fixed force</option></select></label>
             </div>
           </div>
         </details>
-        <details><summary>Scorciatoie</summary><p class="pannello">Tasti A–P: note, a partire dall'ottava indicata in ambra. Z / X: cambia ottava. Spazio: pedale. Manopole: trascina in verticale, Maiusc per regolare fine, doppio clic per il valore iniziale.</p></details>
+        <details><summary>Shortcuts</summary><p class="panel">Play A–P from the highlighted octave. Z/X shifts octaves. Hold Space for sustain. Drag knobs vertically, hold Shift for fine adjustment or double-click to reset.</p></details>
       </div>
     </div>
-    <div class="keyboard-scroll"><div class="keyboard" id="tastiera"></div></div>
+    <div class="keyboard-scroll"><div class="keyboard" id="keyboard"></div></div>
   </section>
 
-  <dialog id="d-salva">
+  <dialog id="d-save">
     <form method="dialog">
-      <h2>Salva la configurazione</h2>
-      <label for="s-nome">Nome</label>
-      <input id="s-nome" type="text" maxlength="60" autocomplete="off">
-      <p class="errore" role="alert"></p>
-      <div class="azioni"><button value="no" type="button" data-chiudi>Annulla</button><button id="s-ok" class="primary" value="si">Salva</button></div>
+      <h2>Save preset</h2>
+      <label for="s-name">Name</label>
+      <input id="s-name" type="text" maxlength="60" autocomplete="off">
+      <p class="error" role="alert"></p>
+      <div class="actions"><button value="no" type="button" data-close>Cancel</button><button id="s-ok" class="primary" value="yes">Save</button></div>
     </form>
   </dialog>
 
-  <dialog id="d-esporta">
+  <dialog id="d-export_bank">
     <form method="dialog">
-      <h2>Esporta un banco di note</h2>
-      <label for="e-nome">Nome del file</label>
-      <input id="e-nome" type="text" maxlength="60" autocomplete="off">
+      <h2>Export sound bank</h2>
+      <label for="e-name">File name</label>
+      <input id="e-name" type="text" maxlength="60" autocomplete="off">
       <fieldset>
-        <legend>Contenuto</legend>
-        <label class="scelta"><input type="radio" name="e-contenuto" value="final_audio" checked><span><b>Suono completo</b> · stereo<small>Pronto da riprodurre: colpo, corde e tavola sono già inclusi.</small></span></label>
-        <label class="scelta"><input type="radio" name="e-contenuto" value="string_impulse"><span><b>Risposta all'impulso</b> · mono<small>Solo le corde: chi lo legge aggiunge colpo e tavola, inclusi nel file come parametri.</small></span></label>
+        <legend>Content</legend>
+        <label class="choice"><input type="radio" name="e-content" value="final_audio" checked><span><b>Rendered audio</b> · stereo<small>Includes the excitation, strings and soundboard.</small></span></label>
+        <label class="choice"><input type="radio" name="e-content" value="string_impulse"><span><b>Impulse response</b> · mono<small>Strings only. Playback applies the stored excitation and board parameters.</small></span></label>
       </fieldset>
-      <div class="campi">
-        <label>Dalla nota<select id="e-da"></select></label>
-        <label>Alla nota<select id="e-a"></select></label>
-        <label>Una nota ogni<select id="e-passo"><option value="1">1 semitono</option><option value="2">2 semitoni</option><option value="3">3 semitoni</option><option value="4">4 semitoni</option></select></label>
-        <label>Livelli di forza<select id="e-livelli"><option value="1">1, quella attuale</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
-        <label>Campionamento<select id="e-fs"><option value="44100">44100 Hz</option><option value="48000" selected>48000 Hz</option><option value="96000">96000 Hz</option></select></label>
-        <label>Taglio della coda<select id="e-soglia"><option value="-60">−60 dB</option><option value="-80" selected>−80 dB</option><option value="-100">−100 dB</option></select></label>
+      <div class="fields">
+        <label>First note<select id="e-first"></select></label>
+        <label>Last note<select id="e-last"></select></label>
+        <label>Sample every<select id="e-step"><option value="1">1 semitone</option><option value="2">2 semitones</option><option value="3">3 semitones</option><option value="4">4 semitones</option></select></label>
+        <label>Velocity layers<select id="e-levels"><option value="1">1, current force</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+        <label>Sample rate<select id="e-fs"><option value="44100">44100 Hz</option><option value="48000" selected>48000 Hz</option><option value="96000">96000 Hz</option></select></label>
+        <label>Tail threshold<select id="e-threshold"><option value="-60">−60 dB</option><option value="-80" selected>−80 dB</option><option value="-100">−100 dB</option></select></label>
       </div>
-      <p id="e-stima"></p>
-      <progress id="e-avanzamento" value="0" max="1" hidden></progress>
-      <p class="esito" role="status"></p>
-      <p class="errore" role="alert"></p>
-      <div class="azioni"><button type="button" id="e-chiudi">Chiudi</button><button id="e-ok" class="primary" type="button">Esporta</button></div>
+      <p id="e-estimate"></p>
+      <progress id="e-progress" value="0" max="1" hidden></progress>
+      <p class="result" role="status"></p>
+      <p class="error" role="alert"></p>
+      <div class="actions"><button type="button" id="e-close">Close</button><button id="e-ok" class="primary" type="button">Export</button></div>
     </form>
   </dialog>
 </body>

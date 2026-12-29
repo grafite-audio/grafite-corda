@@ -68,7 +68,7 @@ For string_impulse apply the region gain once, then use the generator's
 excitation law and the modal board at the bank rate. A reader supporting
 only v2 excitation must not assume equivalent playback of v3 impulses.
 A future incompatible change to this playback contract requires another
-engine identifier. Engine 2 remains the default until reference selection.
+engine identifier. See [C1d](C1d.md) for reference selection and launch defaults.
 
 ## Reproduction
 

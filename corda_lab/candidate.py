@@ -3,12 +3,12 @@ from functools import partial
 
 import numpy as np
 
-import motore as m
+import engine as m
 
 
 def dense(board, w):
     result = np.zeros_like(w)
-    for f, q, mass, _, _ in board.modi:
+    for f, q, mass, _, _ in board.modes:
         r = 2 * np.pi * f
         result += 1 / (mass * (r * r - w * w + 1j * w * r / q))
     return result
@@ -39,7 +39,7 @@ def wave(omega, string, *, traction=True):
 
     Args:
         omega: Nonnegative angular frequencies, optionally shifted down.
-        string: Physical coefficients returned by Strumento.corda.
+        string: Physical coefficients returned by Instrument.string.
         traction: Include the spatial damping term in the endpoint force.
 
     Returns:
@@ -58,19 +58,19 @@ def wave(omega, string, *, traction=True):
     return k, k * ((a if traction else string['T']) + ei * q)
 
 
-class Candidate(m.Strumento):
+class Candidate(m.Instrument):
     """Use one calibrated gain for live playback and both bank types."""
 
     engine = 3
     headroom_db = 15.0
-    level = m.LIVELLO * 10 ** (-headroom_db / 20)
-    excite = staticmethod(partial(m.eccitazione, bounded=True))
-    _onda = staticmethod(partial(wave, traction=False))
+    level = m.LEVEL * 10 ** (-headroom_db / 20)
+    excite = staticmethod(partial(m.excitation, bounded=True))
+    _wave = staticmethod(partial(wave, traction=False))
 
-    def __init__(self, parametri, fs=48000):
-        super().__init__(parametri, fs)
-        if self.tavola.attiva:
-            self.tavola.cedevolezza = partial(cubic, self.tavola)
+    def __init__(self, parameters, fs=48000):
+        super().__init__(parameters, fs)
+        if self.soundboard.enabled:
+            self.soundboard.compliance = partial(cubic, self.soundboard)
 
     def _band(self, w, band):
         x = (w.real / (2 * np.pi) - self.fs / 2 + 1000) / 1000
@@ -78,7 +78,7 @@ class Candidate(m.Strumento):
         band[-1] = 0
         return band
 
-    def _taglia(self, y, soglia):
+    def _trim(self, y, threshold):
         """Guard both local level and residual energy before fading."""
         block = self.fs // 20
         starts = np.arange(0, len(y), block)
@@ -88,7 +88,7 @@ class Candidate(m.Strumento):
         lengths = np.minimum(block, len(y) - starts)
         mean = power / lengths
         remaining = np.cumsum(power[::-1])[::-1]
-        ratio = 10 ** (soglia / 10)
+        ratio = 10 ** (threshold / 10)
         keep = (mean > mean.max() * ratio) | (remaining > remaining[0] * ratio)
         active = np.flatnonzero(keep)
         last = starts[active[-1]] + lengths[active[-1]] if active.size else 0

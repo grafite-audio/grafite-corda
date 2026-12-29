@@ -4,12 +4,12 @@ import unittest
 import numpy as np
 
 import c1b
-import motore as m
+import engine as m
 
 
 class DispersionTests(unittest.TestCase):
     def setUp(self):
-        self.c = m.Strumento({}).corda(60)
+        self.c = m.Instrument({}).string(60)
         self.w = 2 * np.pi * np.array([20., 261., 1300., 18000.])
 
     def test_lossless_modes(self):
@@ -31,7 +31,7 @@ class DispersionTests(unittest.TestCase):
     def test_no_spatial_loss(self):
         c = dict(self.c, b2=0)
         np.testing.assert_allclose(c1b.wave(self.w, c),
-                                   m.Strumento._onda(self.w, c), rtol=1e-13)
+                                   m.Instrument._wave(self.w, c), rtol=1e-13)
 
     def test_shifted_branch_and_dc(self):
         w = np.array([0, -3j, 1e-10 - 3j, 1 - 3j])

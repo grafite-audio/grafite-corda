@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-import motore as m
+import engine as m
 from c0 import check, db
 from candidate import cubic, dense
 
@@ -14,27 +14,27 @@ NOTES = (21, 60, 84, 108)
 SECONDS = 2
 PERIOD = 2.5
 SHIFT = np.log(1000) / PERIOD
-CASES = {'grand': {}, 'stress': dict(perdite=50, perdite_acute=50,
-                                     q_tavola=150)}
+CASES = {'grand': {}, 'stress': dict(losses=50, treble_losses=50,
+                                     board_q=150)}
 
 
 def responses(params, fs, period=PERIOD, sigma=SHIFT, grid='dense',
               factor=1, taper=True, notes=NOTES, seconds=SECONDS,
-              model=m.Strumento):
+              model=m.Instrument):
     """Return target-rate samples with discrete impulse normalization."""
-    s = model(dict(params, durata=seconds), fs)
+    s = model(dict(params, duration=seconds), fs)
     # Keep physical parameters identical even above the lab's rate range.
     s.fs = fs * factor
     n = round(s.fs * period)
     w = 2 * np.pi * np.fft.rfftfreq(n, 1 / s.fs) - 1j * sigma
     if grid == 'linear':
-        c = s.tavola.cedevolezza(w)
+        c = s.soundboard.compliance(w)
     elif grid in ('cubic', 'cubic3'):
-        c = cubic(s.tavola, w, 3 if grid == 'cubic3' else 6)
+        c = cubic(s.soundboard, w, 3 if grid == 'cubic3' else 6)
     else:
         check(grid == 'dense', 'unknown grid')
-        c = dense(s.tavola, w)
-    u = w / m.BANDA
+        c = dense(s.soundboard, w)
+    u = w / m.BANDWIDTH
     band = np.exp(-(u / (2 * np.pi)) ** 2 - 2j * u)
     if taper:
         upper = fs / 2 if taper == 'edge' else 21000
@@ -42,12 +42,12 @@ def responses(params, fs, period=PERIOD, sigma=SHIFT, grid='dense',
         x = (w.real / (2 * np.pi) - upper + width) / width
         band *= np.cos(np.pi / 2 * np.clip(x, 0, 1)) ** 2
         band[x >= 1] = 0
-    s._griglia = lambda duration: (n, sigma, w, c, None, band)
-    s.durata = lambda note: seconds
-    s._taglia = lambda y, threshold: y
+    s._grid = lambda duration: (n, sigma, w, c, None, band)
+    s.duration = lambda note: seconds
+    s._trim = lambda y, threshold: y
     out = []
     for key in notes:
-        y = factor * s.risposta_corda(key)[::factor]
+        y = factor * s.string_response(key)[::factor]
         check(len(y) == seconds * fs and np.isfinite(y).all(), 'response')
         out.append(y)
     return np.array(out)
@@ -69,11 +69,11 @@ def study(params, fs):
     cubic3 = run(grid='cubic3')
     raw = run(grid='linear', taper=False)
     direct = run(taper=False)
-    original = m.Strumento(dict(params, durata=SECONDS), fs)
-    original.durata = lambda note: SECONDS
-    original._taglia = lambda y, threshold: y
+    original = m.Instrument(dict(params, duration=SECONDS), fs)
+    original.duration = lambda note: SECONDS
+    original._trim = lambda y, threshold: y
     for note, y in zip(NOTES, raw):
-        check(db(original.risposta_corda(note) - y, y) < -125,
+        check(db(original.string_response(note) - y, y) < -125,
               'v2 reconstruction')
     edge = run(taper='edge')
     candidate = run(grid='cubic', taper='edge')
@@ -111,25 +111,25 @@ def ideal_string():
     """Independent image solution for the first two ideal-string arrivals."""
     fs = 96000
     note = 21
-    s = m.Strumento(dict(corde='1', tavola='nessuna', rigidita=0,
-                         durata=2), fs)
-    string = dict(s.corda(note), b1=0, b2=0)
-    s.corda = lambda *args: string
-    s._taglia = lambda y, threshold: y
+    s = m.Instrument(dict(strings='1', soundboard='none', stiffness=0,
+                         duration=2), fs)
+    string = dict(s.string(note), b1=0, b2=0)
+    s.string = lambda *args: string
+    s._trim = lambda y, threshold: y
     # Strong shift suppresses late periodic images in the initial interval.
     sigma = 10
     n = 2 * fs
     w = 2 * np.pi * np.fft.rfftfreq(n, 1 / fs) - 1j * sigma
-    band = np.exp(-(w / (2 * np.pi * m.BANDA)) ** 2 - 2j * w / m.BANDA)
-    s._griglia = lambda duration: (n, sigma, w, 0, None, band)
-    y = s.risposta_corda(note)[:int(0.035 * fs)]
-    t = np.arange(len(y)) / fs - 2 / m.BANDA
-    travel = 1 / (2 * m.frequenza(note))
-    b = s.battuta(note)
+    band = np.exp(-(w / (2 * np.pi * m.BANDWIDTH)) ** 2 - 2j * w / m.BANDWIDTH)
+    s._grid = lambda duration: (n, sigma, w, 0, None, band)
+    y = s.string_response(note)[:int(0.035 * fs)]
+    t = np.arange(len(y)) / fs - 2 / m.BANDWIDTH
+    travel = 1 / (2 * m.frequency(note))
+    b = s.strike_position(note)
 
     def pulse(distance):
-        x = np.pi * m.BANDA * (t - distance * travel)
-        return np.sqrt(np.pi) * m.BANDA / fs * np.exp(-x * x)
+        x = np.pi * m.BANDWIDTH * (t - distance * travel)
+        return np.sqrt(np.pi) * m.BANDWIDTH / fs * np.exp(-x * x)
 
     ref = pulse(b) - pulse(2 - b)
     level = db(y - ref, ref)
@@ -150,10 +150,10 @@ def bass():
     candidate = run(grid='cubic', taper='edge')
     edge_ref = run(17, taper='edge')
     original = run(grid='linear', taper=False)
-    s = m.Strumento({})
+    s = m.Instrument({})
 
     def audio(signals):
-        return [s.completo(s._taglia(y.copy(), -80), note, 0.5)
+        return [s.render(s._trim(y.copy(), -80), note, 0.5)
                 for note, y in zip((21, 33, 45, 60), signals)]
 
     def audio_errors(a, b):
@@ -197,7 +197,7 @@ if __name__ == '__main__':
     args = parser.parse_args()
     print('Ideal string error (dB)', ideal_string(), file=sys.stderr)
     data = {f'{name}_{fs}': study(params, fs)
-            for name, params in CASES.items() for fs in m.FREQUENZE}
+            for name, params in CASES.items() for fs in m.SAMPLE_RATES}
     data['bass_48000'] = bass()
     print('{')
     for i, (case, rows) in enumerate(data.items()):

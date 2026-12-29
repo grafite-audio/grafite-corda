@@ -6,17 +6,17 @@ from pathlib import Path
 import numpy as np
 
 import c1b
-import motore as m
+import engine as m
 from c0 import check, db
 from c1a import CASES, NOTES, SHIFT, responses
 
 
 def sweep(params):
     """Scan 88 nominal strings, including real and shifted frequencies."""
-    s = m.Strumento(params)
+    s = m.Instrument(params)
     w = 2 * np.pi * np.geomspace(20, 20000, 1024)
     metrics = {}
-    solvers = {'v2': s._onda, 'implicit': c1b.propagation_only,
+    solvers = {'v2': s._wave, 'implicit': c1b.propagation_only,
                'traction': c1b.wave}
 
     def update(key, value, choose=max):
@@ -25,12 +25,12 @@ def sweep(params):
         metrics[key] = choose(metrics.get(key, value), value)
 
     for note in range(21, 109):
-        c = s.corda(note)
+        c = s.string(note)
         for key, solve in solvers.items():
             r = c1b.resistance(w, c, solve)
             update(key + '_min_resistance', r.min(), min)
         for z in (w, w - 1j * SHIFT):
-            for key, solve in (('v2', s._onda), ('implicit', c1b.wave)):
+            for key, solve in (('v2', s._wave), ('implicit', c1b.wave)):
                 k, _ = solve(z, c)
                 check(np.all(k.imag <= 0), 'spatial growth')
                 update(key + '_residual', c1b.residual(z, c, k).max())
@@ -49,18 +49,18 @@ def sweep(params):
 
 def renders(params, fs):
     """Hold C1a settings fixed while changing each physical term."""
-    class Implicit(m.Strumento):
-        _onda = staticmethod(c1b.propagation_only)
+    class Implicit(m.Instrument):
+        _wave = staticmethod(c1b.propagation_only)
 
-    class Traction(m.Strumento):
-        _onda = staticmethod(c1b.wave)
+    class Traction(m.Instrument):
+        _wave = staticmethod(c1b.wave)
 
     def render(model):
         return responses(params, fs, grid='cubic', taper='edge',
                          model=model)
 
-    base, implicit, traction = map(render, (m.Strumento, Implicit, Traction))
-    s = m.Strumento(dict(params, durata=2), fs)
+    base, implicit, traction = map(render, (m.Instrument, Implicit, Traction))
+    s = m.Instrument(dict(params, duration=2), fs)
     result = {}
     for key, before, after in (('dispersion', base, implicit),
                                ('traction', implicit, traction),
@@ -68,8 +68,8 @@ def renders(params, fs):
         raw, audio = [], []
         for note, x, y in zip(NOTES, before, after):
             raw.append(db(y - x, x))
-            ref = s.completo(x, note, 0.5)
-            audio.append(db(s.completo(y, note, 0.5) - ref, ref))
+            ref = s.render(x, note, 0.5)
+            audio.append(db(s.render(y, note, 0.5) - ref, ref))
         result[key + '_bridge_db'] = raw
         result[key + '_audio_db'] = audio
     return result
@@ -77,13 +77,13 @@ def renders(params, fs):
 
 def characterize():
     """Collect scalar extrema and per-key differences in fixed order."""
-    cases = dict(CASES, flexible=dict(rigidita=0, perdite=0.1,
-                                      perdite_acute=50),
-                 stiff=dict(rigidita=40, perdite=50, perdite_acute=0.1))
+    cases = dict(CASES, flexible=dict(stiffness=0, losses=0.1,
+                                      treble_losses=50),
+                 stiff=dict(stiffness=40, losses=50, treble_losses=0.1))
     return {
         'sweep': {name: sweep(p) for name, p in cases.items()},
         'renders': {f'{name}_{fs}': renders(p, fs)
-                    for name, p in CASES.items() for fs in m.FREQUENZE},
+                    for name, p in CASES.items() for fs in m.SAMPLE_RATES},
     }
 
 

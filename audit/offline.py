@@ -11,7 +11,7 @@ import test_corda
 
 
 def server(port):
-    app.Richiesta.lab = app.Laboratorio()
+    app.RequestHandler.lab = app.Lab()
     return SimpleNamespace(server_address=('127.0.0.1', 8765),
                            serve_forever=lambda: None, shutdown=lambda: None,
                            server_close=lambda: None)
@@ -29,7 +29,7 @@ def dispatch(request):
     sock = SimpleNamespace(makefile=lambda *a: io.BytesIO(data),
                            sendall=output.extend)
     target = SimpleNamespace(server_address=('127.0.0.1', 8765))
-    app.Richiesta(sock, ('127.0.0.1', 12345), target)
+    app.RequestHandler(sock, ('127.0.0.1', 12345), target)
     response = HTTPResponse(SimpleNamespace(makefile=lambda *a: io.BytesIO(
         output)))
     response.begin()
@@ -40,6 +40,6 @@ def dispatch(request):
 
 
 if __name__ == '__main__':
-    with patch.object(app, 'crea_server', server), patch(
+    with patch.object(app, 'create_server', server), patch(
             'urllib.request.urlopen', dispatch):
         unittest.main(module=test_corda, verbosity=2)

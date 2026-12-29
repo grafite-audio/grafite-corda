@@ -10,7 +10,7 @@ observed peaks or velocity reversals as desired instrument behavior.
 
 ### Priority findings
 
-1. **Pluck normalization.** Chitarra inverts the attack response at MIDI
+1. **Pluck normalization.** Guitar inverts the attack response at MIDI
    107 and 108 in both paths. The original engine was also scanned at
    all 127 velocities on MIDI 104–108 at 48 kHz, with the linear browser
    mapping max(0.02, velocity/127). At MIDI 108, velocity 13 to 14 drops
@@ -29,7 +29,7 @@ observed peaks or velocity reversals as desired instrument behavior.
    clipping at a device. Native playback needs an explicit gain policy
    and a separate output protection test. Preserve raw float headroom.
 3. **Tail sensitivity.** At 48 kHz the candidate shortened 117 responses
-   and lengthened one out of 528. Chitarra MIDI 58 went from 7.55 to
+   and lengthened one out of 528. Guitar MIDI 58 went from 7.55 to
    2.75 seconds, yet its largest relative audio change was -79.10 dB.
    Compare late-band energy and release timing before freezing bank
    lengths. Do not assume elapsed time alone predicts audible change.
@@ -44,14 +44,14 @@ change across notes and forces, zero-padding unequal tails.
 
 | Preset | Single peak dBFS | MIDI | Over unity | Chord dBFS | Change dB |
 |---|---:|---:|---:|---:|---:|
-| Gran coda | +4.62 | 25 | 13 | +9.06 | -61.18 |
-| Verticale | +1.93 | 25 | 7 | +8.11 | -60.20 |
+| Grand Piano | +4.62 | 25 | 13 | +9.06 | -61.18 |
+| Upright Piano | +1.93 | 25 | 7 | +8.11 | -60.20 |
 | Honky-tonk | +3.73 | 108 | 7 | +5.45 | -63.10 |
-| Feltro morbido | +10.46 | 23 | 30 | +9.26 | -63.35 |
-| Chitarra | +10.09 | 108 | 1 | +3.08 | -70.74 |
-| Corde metalliche | -0.55 | 21 | 0 | +5.15 | -48.59 |
+| Soft Felt | +10.46 | 23 | 30 | +9.26 | -63.35 |
+| Guitar | +10.09 | 108 | 1 | +3.08 | -70.74 |
+| Steel Strings | -0.55 | 21 | 0 | +5.15 | -48.59 |
 
-The greatest waveform change occurred on Corde metalliche MIDI 103
+The greatest waveform change occurred on Steel Strings MIDI 103
 at force 0.1. Across all rates the largest weighted attack change
 was 0.000974 dB. These metrics weight time differently. Neither is
 a listening test.
@@ -65,15 +65,15 @@ attack target deviation. Values below use v2 and matched analysis windows.
 
 | Preset | Offset cent | Stretch cent | Early dB/s | Late dB/s | Target dB |
 |---|---:|---:|---:|---:|---:|
-| Gran coda | 1.19 | 3.40 | -31.79 | -4.96 | 0.78 |
-| Verticale | 1.56 | 4.81 | -39.28 | -4.91 | 0.80 |
+| Grand Piano | 1.19 | 3.40 | -31.79 | -4.96 | 0.78 |
+| Upright Piano | 1.56 | 4.81 | -39.28 | -4.91 | 0.80 |
 | Honky-tonk | 7.59 | 4.25 | -10.80 | -8.27 | 1.02 |
-| Feltro morbido | 0.95 | 3.36 | -19.33 | -2.69 | 1.10 |
-| Chitarra | 1.03 | 0.25 | -27.84 | -13.15 | 1.33 |
-| Corde metalliche | 0.13 | 33.73 | -8.70 | -5.71 | 0.77 |
+| Soft Felt | 0.95 | 3.36 | -19.33 | -2.69 | 1.10 |
+| Guitar | 1.03 | 0.25 | -27.84 | -13.15 | 1.33 |
+| Steel Strings | 0.13 | 33.73 | -8.70 | -5.71 | 0.77 |
 
 A dominant peak is not necessarily the perceived pitch or the isolated
-string's eigenfrequency. Gran coda MIDI 33 reached -21.83 cent near the
+string's eigenfrequency. Grand Piano MIDI 33 reached -21.83 cent near the
 first board mode. Inspect coupled peaks before retuning. Honky-tonk
 intentionally detunes strings. Its MIDI 106 first peak differed by 6.93
 cent after trimming (1.50 vs 0.75 s) but only 0.002 cent before trimming.

@@ -1,116 +1,50 @@
-# Architettura
+# Lab architecture
 
-## Idea di fondo
+The local Python service prepares unit bridge responses. Web Audio
+combines them with per-strike excitation and a shared board. This keeps
+the expensive string solution out of the key-down path for prepared keys.
 
-Un suono è il risultato di tre parti in cascata:
+## Ownership
 
-```
-eccitazione  →  corda (forza al ponticello)  →  tavola (radiazione)
-```
+- engine.py defines the parameter schema, factory presets, validation,
+  engine 2, the soundboard, calibration and analysis.
+- candidate.py specializes the engine 3 propagation, compliance, trim,
+  excitation and output level. The service selects one model at launch.
+- corda_app.py serves static files, manages preparation and exports, and
+  translates stored documents through legacy.py.
+- bank.py owns GBK serialization, verification and WAV extraction.
+- web/app.js builds controls from the schema and handles playback,
+  measurements, A/B state, history, file dialogs and Web MIDI.
 
-Il modello è lineare, quindi ogni passaggio è una convoluzione e si può calcolare separatamente. Il programma sfrutta questa proprietà: la parte costosa (la corda) si calcola una volta per nota, mentre il colpo si applica durante l'ascolto. Per questo le manopole dell'eccitazione rispondono subito.
+The model fingerprint includes the engine, sample rate and structural
+parameters. Excitation and other live controls can reuse prepared notes.
+The server keeps six recent instruments and approximately 500 MiB of
+note buffers. Per-key locks coordinate requests. A semaphore bounds
+concurrent computations. The browser requests three notes at a time,
+prioritizes the current key and discards obsolete generations.
 
-## Componenti
+## Audio path
 
-```mermaid
-flowchart LR
-    subgraph Browser
-        UI[Controlli e grafici] --> WA[Web Audio]
-        MIDI[Web MIDI] --> WA
-    end
-    subgraph Python
-        APP[corda_app.py] --> MOT[motore.py]
-        APP --> BAN[banco.py]
-    end
-    UI <-- HTTP locale --> APP
-    APP --> C[(configurazioni/)]
-    BAN --> B[(banchi/)]
-```
+The browser uses 48 kHz buffers. Each note passes through an unnormalized
+excitation convolver and calibrated gain, then the shared board or rigid
+bridge bypass. The meter observes the master output before soft saturation.
+Sustain defers damping. Pitch bend changes reading speed. Web MIDI access
+is optional. The Python and JavaScript excitation and gain implementations
+are compared in audit/test_preview.py.
 
-| File | Responsabilità | Non deve |
-| --- | --- | --- |
-| `motore.py` | parametri, fisica, volume, analisi | conoscere server, file o browser |
-| `banco.py` | formato `.gbk`; utilizzabile da solo | conoscere il modello fisico |
-| `corda_app.py` | HTTP, memoria delle note, salvataggi, esportazione | contenere formule |
-| `web/app.js` | controlli, audio, MIDI, grafici | contenere fisica, salvo le tre funzioni indicate sotto |
-| `web/index.html`, `web/app.css` | struttura e aspetto | |
+## Loopback service
 
-## Una sola descrizione dei parametri
+| Method | Routes under /api/ | Purpose |
+|---|---|---|
+| GET | schema, configurations | Controls, presets and saved names |
+| POST | prepare, analysis | Instrument identity and note measurements |
+| GET | soundboard, note | Planar float32 responses |
+| POST | save, load, import_config | Configuration documents |
+| POST | export_bank, cancel | Background bank job |
+| GET | export_status | Progress, completion or error |
 
-`PARAMETRI`, in `motore.py`, elenca ogni controllo: nome, intervallo, valore iniziale, unità, spiegazione. La usano la validazione, l'interfaccia (via `/api/schema`) e i file salvati.
-
-Il campo `vivo` decide il comportamento:
-
-| `vivo` | Effetto | Esempi |
-| --- | --- | --- |
-| `True` | applicato nel browser durante l'ascolto | forza, contatto, smorzatore, uniforma |
-| `False` | cambia l'impronta e fa ricalcolare le note | rigidità, tavola, perdite |
-
-L'**impronta** è un codice ricavato dai soli parametri non vivi, dalla frequenza di campionamento e dalla versione del motore. Identifica un insieme di note: due configurazioni con la stessa impronta condividono i calcoli.
-
-## Che cosa succede quando muovi una manopola
-
-**Parametro vivo:** il browser aggiorna grafici e guadagni. La nota successiva usa il nuovo valore. Il server non ricalcola le note, solo l'analisi mostrata.
-
-**Parametro non vivo:**
-
-1. Dopo 200 ms di pausa il browser invia i parametri a `/api/prepara` e riceve l'impronta.
-2. Chiede la risposta della tavola, poi le note, tre alla volta: prima quelle premute, poi le più vicine all'ultima suonata.
-3. Se nel frattempo arriva un'altra modifica, le richieste vecchie vengono interrotte. Il server rifiuta quelle superate con il codice 409.
-
-Il browser conserva gli ultimi tre insiemi di note, quindi passare tra A e B è immediato.
-
-## Catena audio nel browser
-
-```
-nota (AudioBuffer) → colpo (Convolver) → guadagno → tavola (Convolver) → volume → protezione → uscita
-└──────────────── per ogni voce ─────────────────┘   condivisa
-```
-
-- La tavola è una sola per tutte le voci: continua a risuonare quando un tasto viene lasciato.
-- Lo smorzatore agisce sul guadagno della singola voce.
-- Le voci simultanee sono al massimo 40, poi si smorza la più vecchia.
-- La protezione è lineare fino a 0,8 e poi satura dolcemente. Riguarda solo l'ascolto.
-
-## Funzioni presenti in due linguaggi
-
-Tre formule esistono sia in Python sia in JavaScript, perché servono all'esportazione e all'ascolto. **Vanno modificate insieme.**
-
-| Python (`motore.py`) | JavaScript (`app.js`) |
-| --- | --- |
-| `eccitazione` | `eccitazione` |
-| `volume` | `volumePercepito` |
-| `guadagno` | `guadagno` |
-
-## MIDI
-
-Usa Web MIDI, quindi non servono librerie Python. `messaggioMidi` traduce i messaggi in `premi` e `rilascia`, le stesse funzioni di mouse e tastiera. Le note premute sono registrate per dispositivo: se uno viene scollegato, le sue note vengono rilasciate e non restano appese.
-
-| Messaggio | Effetto |
-| --- | --- |
-| Note On / Off | nota, con dinamica |
-| CC 64 | pedale, acceso da 64 in su |
-| CC 120 / 123 | silenzio immediato / rilascio di tutte le note |
-| Pitch bend | ±2 semitoni |
-
-## Server
-
-Gira su `127.0.0.1`, con un thread per richiesta. Calcola al massimo quattro note insieme.
-
-| Percorso | Metodo | Funzione |
-| --- | --- | --- |
-| `/api/schema` | GET | parametri, configurazioni di fabbrica, costanti |
-| `/api/prepara` | POST | attiva una configurazione, restituisce l'impronta |
-| `/api/nota?id=&m=` | GET | risposta di una nota, binaria |
-| `/api/tavola?id=` | GET | risposta della tavola, binaria |
-| `/api/analisi` | POST | spettro, parziali, decadimento |
-| `/api/configurazioni`, `/api/salva`, `/api/carica`, `/api/importa` | | configurazioni |
-| `/api/esporta`, `/api/esportazione`, `/api/annulla` | | avvio, stato, interruzione dell'esportazione |
-
-Le risposte binarie contengono: lunghezza del JSON (uint32), JSON, campioni `float32`.
-
-**Memoria:** al massimo sei configurazioni e circa 500 MB di note; poi si scartano le meno recenti.
-
-**Sicurezza:** il server accetta solo richieste con host e origine locali. Quelle che modificano qualcosa richiedono un'intestazione dedicata, che altri siti non possono aggiungere. I nomi dei file non possono contenere percorsi.
-
-**Scritture:** configurazioni e banchi vengono scritti su un file temporaneo e poi rinominati, quindi non restano file a metà.
+Binary replies begin with a little-endian uint32 byte count followed by
+space-padded UTF-8 JSON, then aligned float32 samples. The service binds
+to loopback, checks Host and Origin and requires X-Corda = 1 for POST.
+Keep it local. Configuration and bank writes use a temporary file and
+atomic replacement. The HTTP API is internal to the matching browser.

@@ -1,5 +1,5 @@
 {
-  "Gran coda": {
+  "Grand Piano": {
     "44100": {
       "worst_change_db": -70.187482,
       "pitch_change_cent": 0.006413,
@@ -106,7 +106,7 @@
       "inversions": []
     }
   },
-  "Verticale": {
+  "Upright Piano": {
     "44100": {
       "worst_change_db": -66.725458,
       "pitch_change_cent": 0.024413,
@@ -320,7 +320,7 @@
       "inversions": []
     }
   },
-  "Feltro morbido": {
+  "Soft Felt": {
     "44100": {
       "worst_change_db": -66.676878,
       "pitch_change_cent": 0.002878,
@@ -427,7 +427,7 @@
       "inversions": []
     }
   },
-  "Chitarra": {
+  "Guitar": {
     "44100": {
       "worst_change_db": -73.770514,
       "pitch_change_cent": 4.4e-05,
@@ -544,7 +544,7 @@
       ]
     }
   },
-  "Corde metalliche": {
+  "Steel Strings": {
     "44100": {
       "worst_change_db": -62.519513,
       "pitch_change_cent": 0.002062,

@@ -1,64 +1,35 @@
-# Sviluppo
+# Development
 
-## Preparazione
+Start at the [current checkpoint](../../docs/STATUS.md). Run commands
+from the repository root. Python needs NumPy. Node.js checks browser
+syntax and cross-language DSP. The lab has no build step.
 
-Servono Python 3.8+ e numpy. Non ci sono altre dipendenze, né compilazione: si modifica un file e si ricarica la pagina. Dopo una modifica ai file Python va riavviato il programma.
-
-```bash
-python3 corda_app.py --no-browser --porta 9000   # istanza separata per le prove
-python3 -m unittest                              # verifiche, meno di un minuto
+```sh
+./audit/check_all.sh
+(cd corda_lab && python3 -m unittest -v)
 ```
 
-## Che cosa controllano i test
+The first command includes numerical reference generation, legacy import,
+UI bindings, engine 3 integration, factory scans, earlier audits and the
+application tests with an in-memory HTTP transport. The second runs
+the application suite over real loopback sockets. If binding is denied,
+record the limitation. Neither command certifies audio devices, browser
+permissions or MIDI hardware. Keep all logs in develop/output/.
 
-| Area | Verifiche |
-| --- | --- |
-| Modello | accordatura, doppio decadimento, stabilità ai valori estremi |
-| Volume | note equilibrate e senza saturazione, per ogni configurazione di fabbrica |
-| Parametri | rifiuto dei valori errati, separazione tra parametri vivi e non |
-| Banco | scrittura e lettura identiche, danni riconosciuti |
-| Server | salvataggio, accesso solo locale, esportazione |
-| Coerenza | la risposta all'impulso esportata ricostruisce il suono completo |
+## Changing controls
 
-L'interfaccia non ha test automatici nella cartella. Dopo una modifica a `app.js` conviene provare almeno: suonare, muovere una manopola di ogni riquadro, annullare, passare tra A e B, salvare, esportare.
+1. Extend engine.PARAMETERS with a unique English ID, group, units,
+   bounds or choices, default, help text and live flag. Add a matching
+   data-slot to web/index.html. Include live only when unit responses
+   are independent of the value.
+2. Update the model and any corresponding browser computation. Check
+   fingerprints, controls, analysis and both export modes. Add an input
+   alias in legacy.py when renaming a persisted field.
+3. Add a factory preset as a name and parameter overrides. Keep the
+   reference cases stable and review sweep counts and baseline changes.
+4. Test parameter boundaries, old configurations, browser parity and
+   bank round trips. Update the format and model guides when relevant.
 
-## Convenzioni
-
-- Codice, commenti e interfaccia in italiano; campi dei file in inglese, per l'uso in GRAFITE.
-- La fisica sta solo in `motore.py`, che non deve dipendere dal resto.
-- Nessuna dipendenza oltre a numpy, salvo un vantaggio concreto.
-- Le funzioni doppie Python/JavaScript elencate in [ARCHITECTURE](ARCHITECTURE.md) si modificano insieme.
-- I file si scrivono sempre tramite un temporaneo e una rinomina.
-- Aggiornare la documentazione nella stessa modifica e registrare le verifiche in [STATUS](STATUS.md).
-
-## Aggiungere un parametro
-
-1. Inserirlo in `PARAMETRI`: `_p` per una manopola, `_s` per una scelta.
-2. Decidere `vivo`: `True` solo se il browser può applicarlo senza ricalcolare le note.
-3. Usarlo in `motore.py`; se è vivo e agisce su colpo o volume, anche in `app.js`.
-4. Aggiungere `<div data-slot="nome"></div>` in `web/index.html`.
-5. Scegliere un valore iniziale che lasci invariato il suono: così le configurazioni esistenti restano valide.
-
-Validazione, salvataggio, annullamento ed esportazione funzionano senza altre modifiche.
-
-## Aggiungere una configurazione di fabbrica
-
-Aggiungerla a `DI_FABBRICA` indicando solo i parametri diversi da quelli iniziali. I test ne controllano automaticamente il volume.
-
-## Versioni
-
-| Che cosa cambia | Che cosa aggiornare |
-| --- | --- |
-| Il suono a parità di parametri | `VERSIONE` in `motore.py`; se serve, la conversione in `leggi_documento` |
-| La struttura delle configurazioni | `version` in `documento` e `leggi_documento` |
-| La struttura del banco | `VERSIONE` in `banco.py` o `schema_version`, e [FORMATS](FORMATS.md) |
-
-## Problemi frequenti
-
-| Sintomo | Causa probabile |
-| --- | --- |
-| "Il programma non risponde" | il terminale è stato chiuso: riavviare `corda_app.py` |
-| Il MIDI arriva ma non si sente | serve un clic sulla pagina dopo il caricamento |
-| Permesso MIDI negato | cambiarlo dall'icona accanto all'indirizzo |
-| Permesso MIDI richiesto di nuovo | l'indirizzo è cambiato: la porta 8765 era occupata da un'altra istanza |
-| Le modifiche a Python non hanno effetto | riavviare il programma |
+Keep the container schema, document version and synthesis engine ID
+independent. Incompatible playback changes require a new engine ID.
+Use [C1d](../../docs/C1d.md) to reproduce comparison signals.

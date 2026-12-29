@@ -1,31 +1,35 @@
-# grafite-corda
-Physical modeling lab for struck and plucked strings: tune, play and export piano and guitar-like sounds
+# GRAFITE Corda
 
-Physical modelling of struck and plucked strings. The Python lab is a
-standalone reference. Native GRAFITE playback is planned.
+Corda models struck and plucked strings, including detuned unisons,
+a compliant bridge and stereo soundboard radiation. The standalone
+Python lab lets you edit instruments, play them and export GBK banks.
+Native GRAFITE playback is planned.
 
-- [Engine 3 preview and playback contract](docs/PREVIEW.md)
-- [Development checkpoint](docs/STATUS.md)
-- [C1c factory characterization](docs/C1c.md) and [metrics](audit/c1c.json)
-- [C1b dispersion and bridge power](docs/C1b.md) and [metrics](audit/c1b.json)
-- [C1a convergence study](docs/C1a.md) and [metrics](audit/c1a.json)
-- [C0 evidence and decisions](docs/C0.md)
-- [Machine-readable baseline](audit/results.json)
-- [Lab guide](corda_lab/README.md) and [bank format](corda_lab/docs/FORMATS.md)
+## Quick start
 
-Use Python with NumPy. The full offline gate also requires Node.js. From the repository root run
+Use Python 3 with NumPy. Run from the repository root.
 
 ```sh
-./audit/check_preview.sh
-(cd corda_lab && python3 -m unittest -v)
-python3 corda_lab/corda_app.py
+python3 corda_lab/corda_app.py --engine 3
 ```
 
-The first command is offline. The second runs the original suite with
-loopback sockets. The last starts the interactive lab. Set PYTHON to
-override the interpreter for the offline script. To inspect fresh metrics
-without updating the reference run `PYTHONPATH=corda_lab python3 audit/c0.py`.
+Engine 3 is the numerical reference for the C++ port. The default
+remains engine 2 for comparison. Reduce monitor volume before switching
+back to engine 2, which has 15 dB less attenuation.
 
-For the opt-in preview run `python3 corda_lab/corda_app.py --candidate`.
-It uses 15 dB of additional attenuation. The default remains engine 2.
-Both write GBK 1. See [LICENSE](LICENSE) for GNU LGPL 2.1.
+## Verification
+
+The offline suite also needs Node.js. Set PYTHON to select an interpreter
+and CORDA_JOBS to control worker count. The second command needs loopback.
+
+```sh
+./audit/check_all.sh
+(cd corda_lab && python3 -m unittest -v)
+```
+
+## Documentation
+
+- [Current checkpoint and restart instructions](docs/STATUS.md)
+- [Lab guide](corda_lab/README.md) and [documentation index](docs/INDEX.md)
+- [Native comparison fixtures](docs/C1d.md) and [GBK 1](corda_lab/docs/FORMATS.md)
+- [GNU LGPL 2.1](LICENSE)

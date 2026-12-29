@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Corda: laboratorio di modelli fisici nel browser.
-
-    python3 corda_app.py                 avvia e apre il browser
-    python3 corda_app.py --porta 9000    usa un'altra porta
-    python3 corda_app.py --no-browser    stampa solo l'indirizzo
-
-Richiede Python 3.8+ e numpy. Il programma risponde solo a questo computer.
-Per chiuderlo: Ctrl+C nel terminale.
-"""
+"""Serve the local Corda physical modelling lab. Press Ctrl+C to stop."""
 
 import argparse
 from collections import OrderedDict
@@ -26,387 +18,378 @@ import webbrowser
 try:
     import numpy as np
 except ImportError:
-    sys.exit('Serve numpy:  python3 -m pip install numpy')
+    sys.exit('NumPy required. Run python3 -m pip install numpy')
 
-import banco
-import motore
+import bank
+import engine
+import legacy
 
-QUI = Path(__file__).resolve().parent
-WEB = QUI / 'web'
-CONFIG = QUI / 'configurazioni'
-BANCHI = QUI / 'banchi'
-TIPI = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
+ROOT = Path(__file__).resolve().parent
+WEB = ROOT / 'web'
+CONFIG = legacy.storage(ROOT, 'configurations')
+BANKS = legacy.storage(ROOT, 'banks')
+MIME_TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
         '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml'}
-FORMATO = 'corda.configurazione'
-MAX_CORPO = 1 << 18
-MAX_CACHE = 500 << 20                   # byte di note tenuti in memoria
+FORMAT = 'corda.configuration'
+MAX_BODY = 1 << 18
+MAX_CACHE = 500 << 20
 
 
-class Superata(Exception):
-    """La configurazione richiesta non e' piu' quella attiva."""
+class Superseded(Exception):
+    """The active instrument has changed."""
 
 
-def nome_file(testo):
-    """Nome sicuro, senza percorsi: ValueError se non valido."""
-    testo = testo.strip() if isinstance(testo, str) else ''
-    if not re.fullmatch(r"[\w][\w .()'-]{0,59}", testo) or testo.endswith('.'):
-        raise ValueError('Nome non valido: usa lettere, cifre, spazi, - e _')
-    return testo
+def file_name(text):
+    """Validate a file stem without accepting paths."""
+    text = text.strip() if isinstance(text, str) else ''
+    if not re.fullmatch(r"[\w][\w .()'-]{0,59}", text) or text.endswith('.'):
+        raise ValueError('Invalid name. Use letters, digits, spaces, hyphens or underscores')
+    return text
 
 
-def scrivi_atomico(percorso, testo):
-    percorso.parent.mkdir(parents=True, exist_ok=True)
-    fd, nome = tempfile.mkstemp(dir=str(percorso.parent), prefix='.tmp_')
+def write_atomic(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, name = tempfile.mkstemp(dir=str(path.parent), prefix='.tmp_')
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as f:
-            f.write(testo)
-        os.replace(nome, str(percorso))
+            f.write(text)
+        os.replace(name, str(path))
     except BaseException:
-        os.unlink(nome)
+        os.unlink(name)
         raise
 
 
-class Laboratorio:
-    """Strumenti e note calcolate, condivisi tra le richieste."""
+class Lab:
+    """Share instruments and cached note responses between requests."""
 
-    def __init__(self, model=motore.Strumento):
+    def __init__(self, model=engine.Instrument):
         self.model = model
         self.lock = threading.Lock()
-        self.strumenti = OrderedDict()
-        self.note = OrderedDict()
-        self.byte = 0
-        self.attivo = None
-        self.lucchetti = {}
-        self.posti = threading.Semaphore(max(1, min(4, (os.cpu_count() or 2))))
-        self.esportazione = {'stato': 'ferma'}
-        self.annulla = threading.Event()
+        self.instruments = OrderedDict()
+        self.note_cache = OrderedDict()
+        self.cache_bytes = 0
+        self.active = None
+        self.locks = {}
+        self.slots = threading.Semaphore(max(1, min(4, (os.cpu_count() or 2))))
+        self.export_status = {'status': 'idle'}
+        self.cancel = threading.Event()
 
-    def prepara(self, parametri, fs):
-        p = motore.valida(parametri)
+    def prepare(self, parameters, fs):
+        p = engine.validate(parameters)
         id = self.model.fingerprint(p, fs)
         with self.lock:
-            s = self.strumenti.get(id)
+            s = self.instruments.get(id)
             if s is None:
-                s = self.strumenti[id] = self.model(p, fs)
-                while len(self.strumenti) > 6:
-                    vecchio, _ = self.strumenti.popitem(last=False)
-                    for k in [k for k in self.note if k[0] == vecchio]:
-                        self.byte -= self.note.pop(k)[0].nbytes
-            self.strumenti.move_to_end(id)
-            self.attivo = id
+                s = self.instruments[id] = self.model(p, fs)
+                while len(self.instruments) > 6:
+                    old, _ = self.instruments.popitem(last=False)
+                    for k in [k for k in self.note_cache if k[0] == old]:
+                        self.cache_bytes -= self.note_cache.pop(k)[0].nbytes
+            self.instruments.move_to_end(id)
+            self.active = id
         return s
 
-    def strumento(self, id):
+    def instrument(self, id):
         with self.lock:
-            s = self.strumenti.get(id)
+            s = self.instruments.get(id)
         if s is None:
-            raise Superata()
+            raise Superseded()
         return s
 
-    def nota(self, id, midi, solo_attivo=True):
-        """Restituisce (risposta float32, bande, bande di riferimento)."""
-        s = self.strumento(id)
-        chiave = (id, midi)
+    def note(self, id, midi, active_only=True):
+        """Return a float32 response and the note and reference energies."""
+        s = self.instrument(id)
+        key = (id, midi)
         with self.lock:
-            lucchetto = self.lucchetti.setdefault(chiave, threading.Lock())
+            lock = self.locks.setdefault(key, threading.Lock())
         try:
-            with lucchetto:
+            with lock:
                 with self.lock:
-                    voce = self.note.get(chiave)
-                    if voce:
-                        self.note.move_to_end(chiave)
-                if not voce:
-                    with self.posti:
-                        if solo_attivo and self.attivo != id:
-                            raise Superata()
-                        y = s.risposta_corda(midi)
-                        voce = (y.astype('<f4'), s.bande(y))
+                    voice = self.note_cache.get(key)
+                    if voice:
+                        self.note_cache.move_to_end(key)
+                if not voice:
+                    with self.slots:
+                        if active_only and self.active != id:
+                            raise Superseded()
+                        y = s.string_response(midi)
+                        voice = (y.astype('<f4'), s.bands(y))
                     with self.lock:
-                        if id in self.strumenti:
-                            self.note[chiave] = voce
-                            self.byte += voce[0].nbytes
-                        while self.byte > MAX_CACHE and len(self.note) > 1:
-                            _, v = self.note.popitem(last=False)
-                            self.byte -= v[0].nbytes
+                        if id in self.instruments:
+                            self.note_cache[key] = voice
+                            self.cache_bytes += voice[0].nbytes
+                        while self.cache_bytes > MAX_CACHE and len(self.note_cache) > 1:
+                            _, v = self.note_cache.popitem(last=False)
+                            self.cache_bytes -= v[0].nbytes
         finally:
             with self.lock:
-                self.lucchetti.pop(chiave, None)
-        return voce[0], voce[1], s.bande_riferimento()
+                self.locks.pop(key, None)
+        return voice[0], voice[1], s.reference_bands()
 
-    # Esportazione
-
-    def esporta(self, richiesta):
-        r = richiesta
-        p = motore.valida(r.get('parametri'))
+    def export_bank(self, request):
+        r = request
+        p = engine.validate(r.get('parameters'))
         fs = r.get('fs')
-        if fs not in motore.FREQUENZE:
-            raise ValueError('Frequenza di campionamento non valida')
-        nome = nome_file(r.get('nome'))
-        modo = r.get('contenuto')
-        if modo not in ('final_audio', 'string_impulse'):
-            raise ValueError('Contenuto non valido')
-        da, a, passo = r.get('da'), r.get('a'), r.get('passo')
-        livelli, soglia = r.get('livelli'), r.get('soglia')
-        if (not all(type(v) is int for v in (da, a, passo, livelli, soglia)) or
-                not motore.NOTA_MIN <= da <= a <= motore.NOTA_MAX or
-                passo not in (1, 2, 3, 4) or livelli not in (1, 2, 3, 4, 5) or
-                not -120 <= soglia <= -30):
-            raise ValueError('Opzioni di esportazione non valide')
-        percorso = BANCHI / (nome + '.gbk')
-        if percorso.exists() and not r.get('sovrascrivi'):
-            raise FileExistsError('Esiste già un banco con questo nome')
+        if fs not in engine.SAMPLE_RATES:
+            raise ValueError('Unsupported sample rate')
+        name = file_name(r.get('name'))
+        mode = r.get('content')
+        if mode not in ('final_audio', 'string_impulse'):
+            raise ValueError('Invalid bank content')
+        first, last, step = r.get('first'), r.get('last'), r.get('step')
+        levels, threshold = r.get('levels'), r.get('threshold')
+        if (not all(type(v) is int for v in (first, last, step, levels, threshold)) or
+                not engine.MIN_NOTE <= first <= last <= engine.MAX_NOTE or
+                step not in (1, 2, 3, 4) or levels not in (1, 2, 3, 4, 5) or
+                not -120 <= threshold <= -30):
+            raise ValueError('Invalid export options')
+        path = BANKS / (name + '.gbk')
+        if path.exists() and not r.get('overwrite'):
+            raise FileExistsError('A bank with this name already exists')
         with self.lock:
-            if self.esportazione['stato'] == 'in corso':
-                raise ValueError('Un\'esportazione è già in corso')
-            self.annulla.clear()
-            self.esportazione = {'stato': 'in corso', 'fatte': 0, 'totale': 1}
-        threading.Thread(target=self._esporta, daemon=True, args=(
-            p, fs, nome, modo, da, a, passo, livelli, soglia,
-            percorso)).start()
+            if self.export_status['status'] == 'running':
+                raise ValueError('Another export is running')
+            self.cancel.clear()
+            self.export_status = {'status': 'running', 'completed': 0, 'total': 1}
+        threading.Thread(target=self._export, daemon=True, args=(
+            p, fs, name, mode, first, last, step, levels, threshold,
+            path)).start()
 
-    def _esporta(self, p, fs, nome, modo, da, a, passo, livelli, soglia,
-                 percorso):
-        scrittore = None
+    def _export(self, p, fs, name, mode, first, last, step, levels, threshold,
+                 path):
+        writer = None
         try:
-            BANCHI.mkdir(parents=True, exist_ok=True)
+            BANKS.mkdir(parents=True, exist_ok=True)
             s = self.model(p, fs)
-            scrittore = banco.Scrittore(percorso)
-            radici = list(range(da, a + 1, passo))
-            rif = s.bande_riferimento()
-            if modo == 'string_impulse':
-                livelli = 1
-            # Una regione copre le note vicine alla propria radice
-            for i, midi in enumerate(radici):
-                if self.annulla.is_set():
+            writer = bank.BankWriter(path)
+            roots = list(range(first, last + 1, step))
+            ref = s.reference_bands()
+            if mode == 'string_impulse':
+                levels = 1
+            for i, midi in enumerate(roots):
+                if self.cancel.is_set():
                     raise InterruptedError()
-                y = s.risposta_corda(midi, soglia)
-                g = s.gain(p, midi, s.bande(y), rif, fs)
-                basso = da if i == 0 else midi - (passo - 1) // 2
-                alto = (a if i == len(radici) - 1
-                        else radici[i + 1] - (passo - 1) // 2 - 1)
-                comune = dict(root_note=midi, notes=[basso, alto],
-                              root_frequency=motore.frequenza(midi, p['la4']))
-                for k in range(livelli):
-                    vel = [1 + 127 * k // livelli, 127 * (k + 1) // livelli]
-                    if modo == 'string_impulse':
-                        scrittore.aggiungi(y, velocities=[1, 127], gain=g,
-                                           **comune)
+                y = s.string_response(midi, threshold)
+                g = s.gain(p, midi, s.bands(y), ref, fs)
+                lower = first if i == 0 else midi - (step - 1) // 2
+                upper = (last if i == len(roots) - 1
+                        else roots[i + 1] - (step - 1) // 2 - 1)
+                common = dict(root_note=midi, notes=[lower, upper],
+                              root_frequency=engine.frequency(midi, p['a4']))
+                for k in range(levels):
+                    vel = [1 + 127 * k // levels, 127 * (k + 1) // levels]
+                    if mode == 'string_impulse':
+                        writer.add(y, velocities=[1, 127], gain=g, **common)
                     else:
-                        forza = (p['forza'] / 100 if livelli == 1
-                                 else (k + 0.5) / livelli)
-                        scrittore.aggiungi(
-                            g * s.completo(y, midi, forza),
-                            velocities=vel, gain=1.0, force=forza, **comune)
+                        force = (p['force'] / 100 if levels == 1
+                                 else (k + 0.5) / levels)
+                        writer.add(
+                            g * s.render(y, midi, force),
+                            velocities=vel, gain=1.0, force=force, **common)
                 with self.lock:
-                    self.esportazione = {'stato': 'in corso', 'fatte': i + 1,
-                                         'totale': len(radici)}
+                    self.export_status = {'status': 'running', 'completed': i + 1,
+                                         'total': len(roots)}
             info = {
                 'format': 'grafite.sample_bank', 'schema_version': 1,
-                'name': nome, 'content': modo, 'sample_rate': fs,
+                'name': name, 'content': mode, 'sample_rate': fs,
                 'sample_type': 'float32le', 'layout': 'planar',
                 'created': dt.datetime.now(dt.timezone.utc).isoformat(
                     timespec='seconds'),
                 'generator': {'name': 'corda_lab', 'engine': s.engine},
-                'configuration': documento(nome, p, s.engine)}
-            if modo == 'string_impulse':
-                info['body'] = corpo(s)
-            scrittore.chiudi(info)
-            scrittore = None
-            esito = {'stato': 'finita', 'file': str(percorso),
-                     'mib': round(percorso.stat().st_size / 1048576, 1),
-                     'regioni': len(radici) * livelli}
+                'configuration': configuration_document(name, p, s.engine)}
+            if mode == 'string_impulse':
+                info['body'] = body(s)
+            writer.close(info)
+            writer = None
+            result = {'status': 'complete', 'file': str(path),
+                     'mib': round(path.stat().st_size / 1048576, 1),
+                     'regions': len(roots) * levels}
         except InterruptedError:
-            esito = {'stato': 'annullata'}
-        except Exception as exc:                # riportato nell'interfaccia
-            esito = {'stato': 'errore', 'messaggio': str(exc) or repr(exc)}
+            result = {'status': 'cancelled'}
+        except Exception as exc:
+            result = {'status': 'error', 'message': str(exc) or repr(exc)}
         finally:
-            if scrittore:
-                scrittore.annulla()
+            if writer:
+                writer.cancel()
         with self.lock:
-            self.esportazione = esito
+            self.export_status = result
 
 
-def corpo(s):
-    """Tavola come risonatori pronti all'uso, per la modalita' a impulso.
-
-    y = somma di gain[c] * g (1 - z^-1)^2 / (1 + a1 z^-1 + a2 z^-2) * x
-    """
-    if not s.tavola.attiva:
+def body(s):
+    """Serialize the discrete board resonators for impulse banks."""
+    if not s.soundboard.enabled:
         return {'type': 'none', 'modes': []}
-    _, g, a1, a2 = s.tavola.coefficienti()
+    _, g, a1, a2 = s.soundboard.coefficients()
     return {'type': 'modal', 'modes': [
         {'frequency': m[0], 'q': m[1], 'g': float(g[i]), 'a1': float(a1[i]),
          'a2': float(a2[i]), 'gain': [m[3] / m[2], m[4] / m[2]]}
-        for i, m in enumerate(s.tavola.modi.tolist())]}
+        for i, m in enumerate(s.soundboard.modes.tolist())]}
 
 
-def documento(nome, parametri, engine=motore.VERSIONE):
-    return {'format': FORMATO, 'version': 1, 'engine': engine,
-            'name': nome, 'parameters': parametri}
+def configuration_document(name, parameters, engine=engine.VERSION):
+    return {'format': FORMAT, 'version': 1, 'engine': engine,
+            'name': name, 'parameters': parameters}
 
 
-def leggi_documento(dati):
-    """Accetta una configurazione salvata; completa i parametri mancanti."""
-    if not isinstance(dati, dict) or dati.get('format') != FORMATO:
-        raise ValueError('Il file non è una configurazione di Corda')
-    if dati.get('version') != 1:
-        raise ValueError('Versione della configurazione non supportata')
-    p = motore.valida(dati.get('parameters'))
-    if dati.get('engine') == 1:
-        # Il motore 1 misurava il volume in un altro modo: i valori iniziali
-        # di allora vanno sostituiti con quelli attuali.
-        for id, vecchio in (('uniforma', 50), ('pendenza', 0)):
-            if p[id] == vecchio:
-                p[id] = float(motore.PREDEFINITI[id])
-    return {'nome': str(dati.get('name', ''))[:60], 'parametri': p}
+def read_document(data):
+    """Read a saved configuration and migrate legacy parameter names."""
+    if not isinstance(data, dict) or data.get('format') not in (
+            FORMAT, legacy.FORMAT):
+        raise ValueError('Invalid Corda configuration')
+    if data.get('version') != 1:
+        raise ValueError('Unsupported configuration version')
+    p = engine.validate(legacy.normalize(data.get('parameters')))
+    if data.get('engine') == 1:
+        for id, old in (('leveling', 50), ('tilt', 0)):
+            if p[id] == old:
+                p[id] = float(engine.DEFAULTS[id])
+    return {'name': str(data.get('name', ''))[:60], 'parameters': p}
 
 
-class Richiesta(BaseHTTPRequestHandler):
+class RequestHandler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     lab = None
 
     def log_message(self, *args):
         pass
 
-    # Risposte
-
-    def _invia(self, codice, tipo, dati):
-        self.send_response(codice)
-        self.send_header('Content-Type', tipo)
-        self.send_header('Content-Length', str(len(dati)))
+    def _send(self, code, kind, data):
+        self.send_response(code)
+        self.send_header('Content-Type', kind)
+        self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Content-Security-Policy',
                          "default-src 'self'; style-src 'self' 'unsafe-inline';"
                          " frame-ancestors 'none'")
         self.end_headers()
-        self.wfile.write(dati)
+        self.wfile.write(data)
 
-    def _json(self, dati, codice=200):
-        self._invia(codice, 'application/json; charset=utf-8',
-                    json.dumps(dati, ensure_ascii=False).encode())
+    def _json(self, data, code=200):
+        self._send(code, 'application/json; charset=utf-8',
+                    json.dumps(data, ensure_ascii=False).encode())
 
-    def _audio(self, info, campioni):
-        testo = json.dumps(info).encode()
-        testo += b' ' * (-(len(testo) + 4) % 4)
-        self._invia(200, 'application/octet-stream',
-                    struct.pack('<I', len(testo)) + testo +
-                    np.ascontiguousarray(campioni).tobytes())
+    def _audio(self, info, samples):
+        text = json.dumps(info).encode()
+        text += b' ' * (-(len(text) + 4) % 4)
+        self._send(200, 'application/octet-stream',
+                    struct.pack('<I', len(text)) + text +
+                    np.ascontiguousarray(samples).tobytes())
 
-    def _locale(self):
-        """Rifiuta richieste da altri siti o nomi (DNS rebinding, CSRF)."""
-        porta = self.server.server_address[1]
-        host = {'127.0.0.1:%d' % porta, 'localhost:%d' % porta}
-        origine = self.headers.get('Origin')
+    def _is_local(self):
+        """Reject unexpected hosts and cross-origin requests."""
+        port = self.server.server_address[1]
+        host = {'127.0.0.1:%d' % port, 'localhost:%d' % port}
+        origin = self.headers.get('Origin')
         return (self.headers.get('Host') in host and
-                (origine is None or origine in {'http://' + h for h in host}))
+                (origin is None or origin in {'http://' + h for h in host}))
 
-    def _gestisci(self, azione):
+    def _handle(self, action):
         try:
-            if not self._locale():
+            if not self._is_local():
                 self.close_connection = True
-                return self._json({'errore': 'Richiesta non consentita'}, 403)
-            azione()
-        except Superata:
-            self._json({'errore': 'superata'}, 409)
+                return self._json({'error': 'Request denied'}, 403)
+            action()
+        except Superseded:
+            self._json({'error': 'superseded'}, 409)
         except FileExistsError as exc:
-            self._json({'errore': str(exc), 'esiste': True}, 409)
+            self._json({'error': str(exc), 'exists': True}, 409)
         except (ValueError, KeyError, TypeError) as exc:
-            self._json({'errore': str(exc)}, 400)
+            self._json({'error': str(exc)}, 400)
         except (BrokenPipeError, ConnectionResetError):
             self.close_connection = True
         except OSError as exc:
-            self._json({'errore': str(exc)}, 500)
+            self._json({'error': str(exc)}, 500)
 
     def do_GET(self):
-        self._gestisci(self._get)
+        self._handle(self._get)
 
     def do_POST(self):
-        self._gestisci(self._post)
+        self._handle(self._post)
 
     def _get(self):
-        via, _, coda = self.path.partition('?')
-        q = dict(v.split('=', 1) for v in coda.split('&') if '=' in v)
-        if via == '/api/schema':
-            return self._json({'parametri': motore.PARAMETRI,
-                               'fabbrica': motore.DI_FABBRICA,
-                               'livello': self.lab.model.level,
+        route, _, query_string = self.path.partition('?')
+        q = dict(v.split('=', 1) for v in query_string.split('&') if '=' in v)
+        if route == '/api/schema':
+            return self._json({'parameters': engine.PARAMETERS,
+                               'factory': engine.FACTORY_PRESETS,
+                               'level': self.lab.model.level,
                                'engine': self.lab.model.engine,
-                               'centri': motore.CENTRI.tolist(),
-                               'cartella': str(BANCHI)})
-        if via == '/api/nota':
+                               'centers': engine.CENTERS.tolist(),
+                               'directory': str(BANKS)})
+        if route == '/api/note':
             midi = int(q['m'])
-            if not motore.NOTA_MIN <= midi <= motore.NOTA_MAX:
-                raise ValueError('nota fuori dalla tastiera')
-            y, bande, rif = self.lab.nota(q['id'], midi)
-            return self._audio({'bande': bande.tolist(),
-                                'riferimento': rif.tolist()}, y)
-        if via == '/api/tavola':
-            s = self.lab.strumento(q['id'])
-            h = s.impulso_tavola().astype('<f4')
-            f, db = s.tavola.curva()
-            return self._audio({'frame': h.shape[1], 'attiva': s.tavola.attiva,
-                                'modi': len(s.tavola.modi), 'f': f.tolist(),
+            if not engine.MIN_NOTE <= midi <= engine.MAX_NOTE:
+                raise ValueError('Key outside keyboard range')
+            y, bands, ref = self.lab.note(q['id'], midi)
+            return self._audio({'bands': bands.tolist(),
+                                'reference': ref.tolist()}, y)
+        if route == '/api/soundboard':
+            s = self.lab.instrument(q['id'])
+            h = s.board_impulse().astype('<f4')
+            f, db = s.soundboard.curve()
+            return self._audio({'frame': h.shape[1], 'enabled': s.soundboard.enabled,
+                                'modes': len(s.soundboard.modes), 'f': f.tolist(),
                                 'db': np.round(db, 2).tolist()}, h)
-        if via == '/api/configurazioni':
-            nomi = sorted((f.stem for f in CONFIG.glob('*.json')),
+        if route == '/api/configurations':
+            names = sorted((f.stem for f in CONFIG.glob('*.json')),
                           key=str.casefold) if CONFIG.is_dir() else []
-            return self._json(nomi)
-        if via == '/api/esportazione':
+            return self._json(names)
+        if route == '/api/export_status':
             with self.lab.lock:
-                return self._json(self.lab.esportazione)
-        nome = 'index.html' if via == '/' else via[1:]
-        file = WEB / nome
-        if '/' in nome or file.suffix not in TIPI or not file.is_file():
-            return self._json({'errore': 'non trovato'}, 404)
-        self._invia(200, TIPI[file.suffix], file.read_bytes())
+                return self._json(self.lab.export_status)
+        name = 'index.html' if route == '/' else route[1:]
+        file = WEB / name
+        if '/' in name or file.suffix not in MIME_TYPES or not file.is_file():
+            return self._json({'error': 'Not found'}, 404)
+        self._send(200, MIME_TYPES[file.suffix], file.read_bytes())
 
     def _post(self):
-        lung = int(self.headers.get('Content-Length') or 0)
-        if self.headers.get('X-Corda') != '1' or not 0 < lung <= MAX_CORPO:
+        body_length = int(self.headers.get('Content-Length') or 0)
+        if self.headers.get('X-Corda') != '1' or not 0 < body_length <= MAX_BODY:
             self.close_connection = True
-            return self._json({'errore': 'Richiesta non valida'}, 400)
-        r = json.loads(self.rfile.read(lung).decode())
+            return self._json({'error': 'Invalid request'}, 400)
+        r = json.loads(self.rfile.read(body_length).decode())
         if not isinstance(r, dict):
-            raise ValueError('Richiesta non valida')
-        if self.path == '/api/prepara':
-            s = self.lab.prepara(r.get('parametri'), r.get('fs'))
-            return self._json({'id': s.id, 'corde': [
-                s.numero_corde(m) for m in
-                range(motore.NOTA_MIN, motore.NOTA_MAX + 1)]})
-        if self.path == '/api/analisi':
-            p = motore.valida(r.get('parametri'))
-            midi = r.get('nota')
+            raise ValueError('Invalid request')
+        if self.path == '/api/prepare':
+            s = self.lab.prepare(r.get('parameters'), r.get('fs'))
+            return self._json({'id': s.id, 'strings': [
+                s.string_count(m) for m in
+                range(engine.MIN_NOTE, engine.MAX_NOTE + 1)]})
+        if self.path == '/api/analysis':
+            p = engine.validate(r.get('parameters'))
+            midi = r.get('note')
             if type(midi) is not int or not 21 <= midi <= 108:
-                raise ValueError('nota non valida')
-            y, _, _ = self.lab.nota(r.get('id'), midi)
-            return self._json(motore.analizza(
-                self.lab.strumento(r.get('id')), y, midi, p))
-        if self.path == '/api/salva':
-            nome = nome_file(r.get('nome'))
-            file = CONFIG / (nome + '.json')
-            if file.exists() and not r.get('sovrascrivi'):
-                raise FileExistsError('Esiste già una configurazione con '
-                                      'questo nome')
-            doc = documento(nome, motore.valida(r.get('parametri')),
-                            self.lab.model.engine)
-            scrivi_atomico(file, json.dumps(doc, indent=2, ensure_ascii=False))
-            return self._json({'nome': nome, 'file': str(file)})
-        if self.path == '/api/carica':
-            file = CONFIG / (nome_file(r.get('nome')) + '.json')
+                raise ValueError('Invalid key')
+            y, _, _ = self.lab.note(r.get('id'), midi)
+            return self._json(engine.analyze(
+                self.lab.instrument(r.get('id')), y, midi, p))
+        if self.path == '/api/save':
+            name = file_name(r.get('name'))
+            file = CONFIG / (name + '.json')
+            if file.exists() and not r.get('overwrite'):
+                raise FileExistsError('A configuration already exists with '
+                                      'this name')
+            doc = configuration_document(
+                name, engine.validate(r.get('parameters')), self.lab.model.engine)
+            write_atomic(file, json.dumps(doc, indent=2, ensure_ascii=False))
+            return self._json({'name': name, 'file': str(file)})
+        if self.path == '/api/load':
+            file = CONFIG / (file_name(r.get('name')) + '.json')
             if not file.is_file():
-                raise ValueError('Configurazione non trovata')
-            return self._json(leggi_documento(
+                raise ValueError('Configuration not found')
+            return self._json(read_document(
                 json.loads(file.read_text(encoding='utf-8'))))
-        if self.path == '/api/importa':
-            return self._json(leggi_documento(r.get('documento')))
-        if self.path == '/api/esporta':
-            self.lab.esporta(r)
-            return self._json({'stato': 'in corso'})
-        if self.path == '/api/annulla':
-            self.lab.annulla.set()
+        if self.path == '/api/import_config':
+            return self._json(read_document(r.get('configuration_document')))
+        if self.path == '/api/export_bank':
+            self.lab.export_bank(r)
+            return self._json({'status': 'running'})
+        if self.path == '/api/cancel':
+            self.lab.cancel.set()
             return self._json({})
-        return self._json({'errore': 'non trovato'}, 404)
+        return self._json({'error': 'Not found'}, 404)
 
 
 class Server(ThreadingHTTPServer):
@@ -414,39 +397,41 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
-def crea_server(porta, model=motore.Strumento):
-    class Handler(Richiesta):
-        lab = Laboratorio(model)
-
-    return Server(('127.0.0.1', porta), Handler)
+def create_server(port, model=engine.Instrument):
+    class Handler(RequestHandler):
+        lab = Lab(model)
+    return Server(('127.0.0.1', port), Handler)
 
 
 def main():
     p = argparse.ArgumentParser(
         description=__doc__,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('--porta', type=int, default=8765)
+    p.add_argument('--port', legacy.PORT_OPTION, type=int, default=8765)
     p.add_argument('--no-browser', action='store_true')
-    p.add_argument('--candidate', action='store_true',
-                   help='Anteprima del motore 3, anche per le esportazioni')
+    selection = p.add_mutually_exclusive_group()
+    selection.add_argument('--engine', type=int, choices=(2, 3), default=2,
+                           help='Playback and export engine (default 2)')
+    selection.add_argument('--candidate', action='store_true',
+                           help='Alias for --engine 3')
     a = p.parse_args()
-    model = motore.Strumento
-    if a.candidate:
+    model = engine.Instrument
+    if a.candidate or a.engine == 3:
         from candidate import Candidate
         model = Candidate
     try:
-        server = crea_server(a.porta, model)
+        server = create_server(a.port, model)
     except OSError:
-        server = crea_server(0, model)             # porta occupata: una libera
-    indirizzo = 'http://127.0.0.1:%d/' % server.server_address[1]
-    print('Corda è attivo su {}\nCtrl+C per chiudere.'.format(indirizzo),
+        server = create_server(0, model)
+    address = 'http://127.0.0.1:%d/' % server.server_address[1]
+    print('Corda is running at {}\nPress Ctrl+C to stop.'.format(address),
           flush=True)
     if not a.no_browser:
-        webbrowser.open(indirizzo)
+        webbrowser.open(address)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print('\nChiuso.')
+        print('\nStopped.')
     finally:
         server.server_close()
 

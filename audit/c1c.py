@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-import motore as m
+import engine as m
 from c0 import check
 from c1a import cubic
 from c1b import propagation_only
@@ -17,19 +17,19 @@ PROBES = (21, 33, 45, 60, 84, 108)
 OUTPUT = Path('develop/output')
 
 
-class Candidate(m.Strumento):
+class Candidate(m.Instrument):
     """C1a cubic and edge taper with C1b implicit propagation only."""
 
-    _onda = staticmethod(propagation_only)
+    _wave = staticmethod(propagation_only)
 
     def __init__(self, params, fs):
         super().__init__(params, fs)
-        self.tavola.cedevolezza = lambda w: cubic(self.tavola, w)
+        self.soundboard.compliance = lambda w: cubic(self.soundboard, w)
         self.grids = {}
 
-    def _griglia(self, duration):
+    def _grid(self, duration):
         if duration not in self.grids:
-            n, sigma, w, c, others, band = super()._griglia(duration)
+            n, sigma, w, c, others, band = super()._grid(duration)
             x = (w.real / (2 * np.pi) - self.fs / 2 + 1000) / 1000
             band = band * np.cos(np.pi / 2 * np.clip(x, 0, 1)) ** 2
             band[-1] = 0
@@ -46,10 +46,10 @@ def level(value):
 def attack(y, fs):
     """Measure the stereo attack with the lab's A-weighting and floor."""
     n = fs // 4
-    x = y[:, :n] * np.exp(-np.arange(n) / (2 * m.ATTACCO * fs))
+    x = y[:, :n] * np.exp(-np.arange(n) / (2 * m.ATTACK * fs))
     power = (abs(np.fft.rfft(x)) ** 2).mean(axis=0) * 2 / n
-    weight = m._pesi_a(np.fft.rfftfreq(n, 1 / fs)) ** 2 + 0.01
-    return level(np.sqrt(np.sum(power * weight) / (m.ATTACCO * fs)))
+    weight = m._a_weights(np.fft.rfftfreq(n, 1 / fs)) ** 2 + 0.01
+    return level(np.sqrt(np.sum(power * weight) / (m.ATTACK * fs)))
 
 
 def partials(x, fs, f0, b):
@@ -100,24 +100,24 @@ def slopes(y, fs):
 def measure(s, key):
     """Render a key with its own path's calibration and normal trimming."""
     # Compare frequencies before the path-dependent tail cut and fade.
-    trim = s._taglia
-    s._taglia = lambda signal, threshold: signal
+    trim = s._trim
+    s._trim = lambda signal, threshold: signal
     try:
-        raw = s.risposta_corda(key)
+        raw = s.string_response(key)
     finally:
-        s._taglia = trim
+        s._trim = trim
     x = trim(raw.copy(), -80)
-    gain = m.guadagno(s.p, key, s.bande(x), s.bande_riferimento(), s.fs)
-    f0 = m.frequenza(key, s.p['la4'])
-    b = s.corda(key)['B']
+    gain = m.gain(s.p, key, s.bands(x), s.reference_bands(), s.fs)
+    f0 = m.frequency(key, s.p['a4'])
+    b = s.string(key)['B']
     peaks = partials(raw, s.fs, f0, b)
-    target = level(m.LIVELLO) + s.p['pendenza'] * (key - 60) / 87
+    target = level(m.LEVEL) + s.p['tilt'] * (key - 60) / 87
     row = dict(peaks=peaks, f0=f0, B=b, levels=[], peak_dbfs=[])
     row['frames'] = len(x)
     row['trimmed_f1'] = partials(x, s.fs, f0, b)[0]
     audio = []
     for force in FORCES:
-        y = gain * s.completo(x, key, force)
+        y = gain * s.render(x, key, force)
         row['peak_dbfs'].append(level(abs(y).max()))
         row['levels'].append(attack(y, s.fs) - target)
         audio.append(y)
@@ -127,8 +127,8 @@ def measure(s, key):
 def scan(job):
     """Keep only one key pair and two summed chords in memory."""
     index, fs = job
-    preset = m.DI_FABBRICA[index]
-    models = [cls(preset['parametri'], fs) for cls in (m.Strumento, Candidate)]
+    preset = m.FACTORY_PRESETS[index]
+    models = [cls(preset['parameters'], fs) for cls in (m.Instrument, Candidate)]
     full = fs == 48000
     keys = range(21, 109) if full else PROBES
     chord = np.zeros((2, 2, fs * 9))
@@ -148,7 +148,7 @@ def scan(job):
         if full and key in CHORD:
             for i, samples in enumerate((x[-1], y[-1])):
                 chord[i, :, :samples.shape[1]] += samples
-    result = dict(name=preset['nome'], rate=fs, rows=rows)
+    result = dict(name=preset['name'], rate=fs, rows=rows)
     if full:
         result['chord_dbfs'] = [level(abs(z).max()) for z in chord]
     path = OUTPUT / f'c1c-{index}-{fs}.json'
@@ -162,6 +162,6 @@ if __name__ == '__main__':
     args = parser.parse_args()
     OUTPUT.mkdir(parents=True, exist_ok=True)
     jobs = [(i, fs) for fs in (48000, 44100, 96000)
-            for i in range(len(m.DI_FABBRICA))]
+            for i in range(len(m.FACTORY_PRESETS))]
     with ProcessPoolExecutor(args.jobs) as pool:
         list(pool.map(scan, jobs))

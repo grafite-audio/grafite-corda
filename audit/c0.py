@@ -8,7 +8,7 @@ import numpy as np
 
 from candidate import dense
 
-import motore as m
+import engine as m
 
 
 def check(ok, message):
@@ -39,61 +39,61 @@ def exact(w, c):
 
 def compare(params):
     """Vary one numerical choice at a time on the same time interval."""
-    s = m.Strumento(dict(params, durata=2))
-    n, sigma, w, c, _, band = s._griglia(2)
-    full = dense(s.tavola, w)
+    s = m.Instrument(dict(params, duration=2))
+    n, sigma, w, c, _, band = s._grid(2)
+    full = dense(s.soundboard, w)
     out = {'compliance_db': db_complex(c, full)}
     # Isolate finite-window effects from both the taper and early cutoff.
-    s._taglia = lambda y, threshold: y
-    longer = m.Strumento(dict(params, durata=4))
-    longer._taglia = s._taglia
-    s.durata = lambda note: 2
-    longer.durata = lambda note: 4
-    shifted = m.Strumento(dict(params, durata=2))
-    shifted._taglia = s._taglia
-    shifted.durata = s.durata
+    s._trim = lambda y, threshold: y
+    longer = m.Instrument(dict(params, duration=4))
+    longer._trim = s._trim
+    s.duration = lambda note: 2
+    longer.duration = lambda note: 4
+    shifted = m.Instrument(dict(params, duration=2))
+    shifted._trim = s._trim
+    shifted.duration = s.duration
     ws = w.real - 2j * sigma
-    u = ws / m.BANDA
+    u = ws / m.BANDWIDTH
     bs = np.exp(-(u / (2 * np.pi)) ** 2 - 2j * u)
-    cs = shifted.tavola.cedevolezza(ws)
-    dense_shift = dense(s.tavola, ws)
+    cs = shifted.soundboard.compliance(ws)
+    dense_shift = dense(s.soundboard, ws)
     taper = np.cos(np.pi / 2 * np.clip(
         (w.real / (2 * np.pi) - 18000) / 6000, 0, 1)) ** 2
     for note in (21, 60, 84, 108):
         def render(solver, compliance):
-            s._onda = solver
-            s._griglie[2][1] = (n, sigma, w, compliance,
+            s._wave = solver
+            s._grids[2][1] = (n, sigma, w, compliance,
                                 None, band)
-            return s.risposta_corda(note)
+            return s.string_response(note)
 
-        base = render(m.Strumento._onda, c)
+        base = render(m.Instrument._wave, c)
         implicit = render(exact, c)
-        fine = render(m.Strumento._onda, full)
-        ref = longer.risposta_corda(note)[:len(base)]
+        end = render(m.Instrument._wave, full)
+        ref = longer.string_response(note)[:len(base)]
         def shift(grid, filt):
-            shifted._griglia = lambda d: (n, 2 * sigma, ws, grid, None, filt)
-            return shifted.risposta_corda(note)
+            shifted._grid = lambda d: (n, 2 * sigma, ws, grid, None, filt)
+            return shifted.string_response(note)
 
         alt = shift(cs, bs)
         high = shift(dense_shift, bs)
         smooth = shift(dense_shift, bs * taper)
-        s._griglie[2][1] = (n, sigma, w, full, None, band * taper)
-        low = s.risposta_corda(note)
-        s._griglie[2][1] = (n, sigma, w, c, None, band * taper)
-        standard = s.risposta_corda(note)
+        s._grids[2][1] = (n, sigma, w, full, None, band * taper)
+        low = s.string_response(note)
+        s._grids[2][1] = (n, sigma, w, c, None, band * taper)
+        standard = s.string_response(note)
         shifted_standard = shift(cs, bs * taper)
-        audio = s.completo(implicit, note, 0.5)
-        diff = s.completo(base, note, 0.5) - audio
+        audio = s.render(implicit, note, 0.5)
+        diff = s.render(base, note, 0.5) - audio
         out[str(note)] = dict(
             taper_delta_db=db(standard - base, base),
             sparse_taper_shift_db=db(standard - shifted_standard,
                                      shifted_standard),
-            dense_shift_db=db(fine - high, high),
+            dense_shift_db=db(end - high, high),
             tapered_shift_db=db(low - smooth, smooth),
             shift_db=db(base - alt, alt),
             loss_audio_db=db(diff, audio),
             loss_db=db(base - implicit, implicit),
-            grid_db=db(base - fine, fine),
+            grid_db=db(base - end, end),
             window_db=db(base - ref, ref))
     return out
 
@@ -103,18 +103,18 @@ def db_complex(a, b):
 
 
 def board_test(s):
-    board = s.tavola
-    poles, g, a1, a2 = board.coefficienti()
+    board = s.soundboard
+    poles, g, a1, a2 = board.coefficients()
     check(np.all(poles.real < 0), 'unstable modes')
-    f, q = board.modi[:, :2].T
+    f, q = board.modes[:, :2].T
     z = np.exp(-2j * np.pi * f / s.fs)
     peak = g * (1 - z) ** 2 / (1 + a1 * z + a2 * z ** 2)
     check(max(abs(abs(peak) / q - 1)) < 1e-8, 'modal gain')
     # Evaluate the untruncated digital bank on the FFT bins of the FIR.
-    h = s.impulso_tavola()
+    h = s.board_impulse()
     z = np.exp(-2j * np.pi * np.fft.rfftfreq(h.shape[1]))
     resp = np.zeros((2, len(z)), complex)
-    for i, row in enumerate(board.modi):
+    for i, row in enumerate(board.modes):
         v = g[i] * (1 - z) ** 2 / (1 + a1[i] * z + a2[i] * z ** 2)
         resp += np.outer(row[3:] / row[2], v)
     folded = np.fft.irfft(resp, n=h.shape[1])
@@ -123,14 +123,14 @@ def board_test(s):
 
 
 def keyboard(fs):
-    s = m.Strumento({}, fs)
+    s = m.Instrument({}, fs)
     rows = []
     for note in range(21, 109):
-        c = s.corda(note)
-        w = 2 * np.pi * m.frequenza(note)
-        k, _ = s._onda(w, dict(c, b1=0, b2=0))
+        c = s.string(note)
+        w = 2 * np.pi * m.frequency(note)
+        k, _ = s._wave(w, dict(c, b1=0, b2=0))
         check(abs(k * c['L'] - np.pi) < 1e-12, 'unloaded tuning')
-        y = s.risposta_corda(note)
+        y = s.string_response(note)
         check(np.all(np.isfinite(y)) and np.any(y), 'invalid response')
         rows.append((len(y), db(y.astype('f4').astype(float) - y, y)))
     out = board_test(s)
@@ -142,56 +142,56 @@ def keyboard(fs):
 def bridge():
     """Rebuild the force with trigonometric ratios, including passive keys."""
     out = {}
-    for sympathy in ('no', 'si'):
-        s = m.Strumento(dict(durata=2, simpatia=sympathy))
-        s._taglia = lambda y, threshold: y
-        n, sigma, w, compliance, _, band = s._griglia(2)
+    for sympathy in ('no', 'yes'):
+        s = m.Instrument(dict(duration=2, sympathetic=sympathy))
+        s._trim = lambda y, threshold: y
+        n, sigma, w, compliance, _, band = s._grid(2)
         load = 0j
-        if sympathy == 'si':
+        if sympathy == 'yes':
             for key in range(21, 109):
                 if key == 60:
                     continue
-                c = s.corda(key)
-                k, z = s._onda(w, c)
-                load += s.numero_corde(key) * z / np.tan(k * c['L'])
+                c = s.string(key)
+                k, z = s._wave(w, c)
+                load += s.string_count(key) * z / np.tan(k * c['L'])
         force = 0j
-        for weight, cents in zip((1, 0.93, 1.04), s.scordature(60)):
-            c = s.corda(60, cents)
-            k, z = s._onda(w, c)
+        for weight, cents in zip((1, 0.93, 1.04), s.detunings(60)):
+            c = s.string(60, cents)
+            k, z = s._wave(w, c)
             phase = k * c['L']
             load += z / np.tan(phase)
-            force += weight / 3 * np.sin(phase * (1 - s.battuta(60))) / (
+            force += weight / 3 * np.sin(phase * (1 - s.strike_position(60))) / (
                 np.sin(phase))
         ref = np.fft.irfft(force * band / (1 + compliance * load), n)
         ref = ref[:2 * s.fs] * np.exp(sigma * np.arange(2 * s.fs) / s.fs)
-        out[sympathy] = db(s.risposta_corda(60) - ref, ref)
+        out[sympathy] = db(s.string_response(60) - ref, ref)
         check(out[sympathy] < -140, 'bridge identity')
     return out
 
 
 def reduction():
     """Isolated simply supported string, count modes below a fixed cutoff."""
-    s = m.Strumento({})
+    s = m.Instrument({})
     out = {}
     for note in (21, 60, 84, 108):
-        c = s.corda(note)
+        c = s.string(note)
         k = np.arange(1, 400) * np.pi / c['L']
         decay = c['b1'] + c['b2'] * k ** 2
         w2 = (c['T'] + c['EI'] * k ** 2) * k ** 2 / c['mu']
         freq = np.sqrt(w2 - decay ** 2) / (2 * np.pi)
-        check(freq[-1] > m.BANDA and np.all(np.diff(freq) > 0),
+        check(freq[-1] > m.BANDWIDTH and np.all(np.diff(freq) > 0),
               'mode counting range')
-        out[str(note)] = int(np.sum(freq <= m.BANDA))
+        out[str(note)] = int(np.sum(freq <= m.BANDWIDTH))
     return out
 
 
 def tail():
-    s = m.Strumento({'durata': 2, 'q_tavola': 150})
-    h = s.impulso_tavola()
-    y = s.risposta_corda(60)
-    x = m.convolvi(y, m.eccitazione(s.p, 60, 0.5, s.fs))
-    full = np.array([m.convolvi(x, channel) for channel in h])
-    z = s.completo(y, 60, 0.5)
+    s = m.Instrument({'duration': 2, 'board_q': 150})
+    h = s.board_impulse()
+    y = s.string_response(60)
+    x = m.convolve(y, m.excitation(s.p, 60, 0.5, s.fs))
+    full = np.array([m.convolve(x, channel) for channel in h])
+    z = s.render(y, 60, 0.5)
     check(np.allclose(z, full[:, :len(x)]), 'offline prefix')
     return db(full[:, len(x):], full)
 
@@ -201,12 +201,12 @@ if __name__ == '__main__':
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     data = dict(python=platform.python_version(), numpy=np.__version__,
-                machine=platform.machine(), engine=m.VERSIONE,
+                machine=platform.machine(), engine=m.VERSION,
                 default=compare({}), stress=compare(dict(
-                    perdite_acute=50, perdite=50, q_tavola=150)),
+                    treble_losses=50, losses=50, board_q=150)),
                 tail_db=tail(), bridge_db=bridge(),
                 isolated_modes=reduction(),
-                keyboard={str(fs): keyboard(fs) for fs in m.FREQUENZE})
+                keyboard={str(fs): keyboard(fs) for fs in m.SAMPLE_RATES})
     print(json.dumps(data, indent=2, allow_nan=False))
 
     if args.check:

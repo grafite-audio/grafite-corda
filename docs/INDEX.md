@@ -1,0 +1,20 @@
+# Documentation index
+
+Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
+
+## Lab
+
+- [Running the lab](../corda_lab/README.md)
+- [Architecture](../corda_lab/docs/ARCHITECTURE.md)
+- [Physical model](../corda_lab/docs/MODEL.md)
+- [Configurations and bank layout](../corda_lab/docs/FORMATS.md)
+- [Development and testing](../corda_lab/docs/DEVELOPMENT.md)
+
+## Numerical evidence in chronological order
+
+- [C0 audit](C0.md) and [baseline](../audit/results.json)
+- [C1a convergence](C1a.md) and [metrics](../audit/c1a.json)
+- [C1b dispersion and bridge power](C1b.md) and [metrics](../audit/c1b.json)
+- [C1c factory instruments](C1c.md) and [metrics](../audit/c1c.json)
+- [C1c.1 combined corrections](PREVIEW.md)
+- [C1d reference selection](C1d.md) and [fixtures](../audit/reference.json)

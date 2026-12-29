@@ -5,22 +5,22 @@ from pathlib import Path
 
 import numpy as np
 
-import motore as m
+import engine as m
 from c0 import check
 from c1c import FORCES, OUTPUT, PROBES, attack, level
 
 
 def pluck():
     """Probe the v2 guitar using the linear browser velocity curve."""
-    s = m.Strumento(next(p['parametri'] for p in m.DI_FABBRICA
-                         if p['nome'] == 'Chitarra'), 48000)
+    s = m.Instrument(next(p['parameters'] for p in m.FACTORY_PRESETS
+                         if p['name'] == 'Guitar'), 48000)
     out = {}
     for key in range(104, 109):
-        x = s.risposta_corda(key)
-        g = m.guadagno(s.p, key, s.bande(x), s.bande_riferimento(), s.fs)
+        x = s.string_response(key)
+        g = m.gain(s.p, key, s.bands(x), s.reference_bands(), s.fs)
         levels, peaks = [], []
         for v in range(1, 128):
-            y = g * s.completo(x, key, max(0.02, v / 127))
+            y = g * s.render(x, key, max(0.02, v / 127))
             levels.append(attack(y, s.fs))
             peaks.append(level(abs(y).max()))
         out[str(key)] = dict(max_peak_dbfs=max(peaks),
@@ -89,7 +89,7 @@ def collect(index, fs):
     rows = data['rows']
     keys = range(21, 109) if fs == 48000 else PROBES
     check(list(map(int, rows)) == list(keys), 'missing notes')
-    check(data['name'] == m.DI_FABBRICA[index]['nome'] and
+    check(data['name'] == m.FACTORY_PRESETS[index]['name'] and
           data['rate'] == fs, 'wrong preset or rate')
     a = summary(data, 'v2')
     b = summary(data, 'candidate')
@@ -150,8 +150,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    result = {p['nome']: {str(fs): collect(i, fs) for fs in m.FREQUENZE}
-              for i, p in enumerate(m.DI_FABBRICA)}
+    result = {p['name']: {str(fs): collect(i, fs) for fs in m.SAMPLE_RATES}
+              for i, p in enumerate(m.FACTORY_PRESETS)}
     result['pluck_48000'] = pluck()
     print(json.dumps(rounded(result), indent=2, allow_nan=False))
     if args.check:

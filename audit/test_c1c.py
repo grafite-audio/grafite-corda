@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-import motore as m
+import engine as m
 from c1a import responses
 from c1b import propagation_only
 from c1c import Candidate, attack, level, partials, slopes
@@ -37,14 +37,14 @@ class MeasurementTests(unittest.TestCase):
                                level(2))
 
     def test_candidate_against_fixed_grid(self):
-        class Implicit(m.Strumento):
-            _onda = staticmethod(propagation_only)
+        class Implicit(m.Instrument):
+            _wave = staticmethod(propagation_only)
 
-        s = Candidate(dict(durata=2), 48000)
+        s = Candidate(dict(duration=2), 48000)
         expected = responses({}, 48000, grid='cubic', taper='edge',
                              model=Implicit, notes=(60,))[0]
-        np.testing.assert_allclose(s.risposta_corda(60),
-                                   s._taglia(expected, -80),
+        np.testing.assert_allclose(s.string_response(60),
+                                   s._trim(expected, -80),
                                    rtol=1e-9, atol=1e-12)
 
     def test_regression_rejects_missing_or_changed_values(self):
