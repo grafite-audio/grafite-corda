@@ -5,6 +5,7 @@ Physical modelling of struck and plucked strings. The Python lab is a
 standalone reference. Native GRAFITE playback is planned.
 
 - [Development checkpoint](docs/STATUS.md)
+- [C1c factory characterization](docs/C1c.md) and [metrics](audit/c1c.json)
 - [C1b dispersion and bridge power](docs/C1b.md) and [metrics](audit/c1b.json)
 - [C1a convergence study](docs/C1a.md) and [metrics](audit/c1a.json)
 - [C0 evidence and decisions](docs/C0.md)
@@ -14,7 +15,7 @@ standalone reference. Native GRAFITE playback is planned.
 Use a Python environment with NumPy. From the repository root run
 
 ```sh
-./audit/check_c1b.sh
+./audit/check_c1c.sh
 (cd corda_lab && python3 -m unittest -v)
 python3 corda_lab/corda_app.py
 ```

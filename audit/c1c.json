@@ -1,0 +1,686 @@
+{
+  "Gran coda": {
+    "44100": {
+      "worst_change_db": -70.187482,
+      "pitch_change_cent": 0.006413,
+      "trimmed_change_cent": 0.121417,
+      "shortened": 2,
+      "extended": 0,
+      "max_duration_change_s": 0.55,
+      "max_level_change_db": 9.8e-05,
+      "peak_dbfs": [
+        1.847044,
+        1.847049
+      ],
+      "inversions": []
+    },
+    "48000": {
+      "worst_change_db": -61.177132,
+      "pitch_change_cent": 0.009958,
+      "trimmed_change_cent": 0.139402,
+      "shortened": 18,
+      "extended": 0,
+      "max_duration_change_s": 1.7,
+      "max_level_change_db": 0.000561,
+      "v2": {
+        "pitch_count": 88,
+        "worst_pitch_key": 33,
+        "worst_pitch_cent": -21.826636,
+        "median_abs_pitch_cent": 1.187936,
+        "partial_count": 251,
+        "second_cent": 3.4032,
+        "partial_residual_p95_cent": 4.777559,
+        "slope_count": [
+          88,
+          81
+        ],
+        "median_db_s": [
+          -31.792392,
+          -4.958348
+        ],
+        "rising": [
+          0,
+          7
+        ],
+        "target_max_db": 0.777455,
+        "median_dynamic_db": 21.70952,
+        "inversions": [],
+        "peak_dbfs": 4.62295,
+        "peak_key": 25,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          13
+        ]
+      },
+      "candidate": {
+        "pitch_count": 88,
+        "worst_pitch_key": 33,
+        "worst_pitch_cent": -21.826636,
+        "median_abs_pitch_cent": 1.187939,
+        "partial_count": 251,
+        "second_cent": 3.4032,
+        "partial_residual_p95_cent": 4.777559,
+        "slope_count": [
+          88,
+          81
+        ],
+        "median_db_s": [
+          -31.792392,
+          -4.958348
+        ],
+        "rising": [
+          0,
+          7
+        ],
+        "target_max_db": 0.777465,
+        "median_dynamic_db": 21.70952,
+        "inversions": [],
+        "peak_dbfs": 4.622953,
+        "peak_key": 25,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          13
+        ]
+      },
+      "chord_dbfs": [
+        9.058285,
+        9.058284
+      ]
+    },
+    "96000": {
+      "worst_change_db": -69.943699,
+      "pitch_change_cent": 0.006414,
+      "trimmed_change_cent": 0.121413,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 0.55,
+      "max_level_change_db": 3.5e-05,
+      "peak_dbfs": [
+        1.887836,
+        1.887836
+      ],
+      "inversions": []
+    }
+  },
+  "Verticale": {
+    "44100": {
+      "worst_change_db": -66.725458,
+      "pitch_change_cent": 0.024413,
+      "trimmed_change_cent": 0.199607,
+      "shortened": 2,
+      "extended": 0,
+      "max_duration_change_s": 0.6,
+      "max_level_change_db": 9.1e-05,
+      "peak_dbfs": [
+        1.573687,
+        1.573688
+      ],
+      "inversions": []
+    },
+    "48000": {
+      "worst_change_db": -60.195934,
+      "pitch_change_cent": 0.024413,
+      "trimmed_change_cent": 0.199606,
+      "shortened": 21,
+      "extended": 0,
+      "max_duration_change_s": 2.05,
+      "max_level_change_db": 0.000471,
+      "v2": {
+        "pitch_count": 88,
+        "worst_pitch_key": 46,
+        "worst_pitch_cent": -19.803547,
+        "median_abs_pitch_cent": 1.563101,
+        "partial_count": 250,
+        "second_cent": 4.813449,
+        "partial_residual_p95_cent": 9.559454,
+        "slope_count": [
+          88,
+          80
+        ],
+        "median_db_s": [
+          -39.280841,
+          -4.909036
+        ],
+        "rising": [
+          0,
+          7
+        ],
+        "target_max_db": 0.804074,
+        "median_dynamic_db": 20.789461,
+        "inversions": [],
+        "peak_dbfs": 1.932364,
+        "peak_key": 25,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          7
+        ]
+      },
+      "candidate": {
+        "pitch_count": 88,
+        "worst_pitch_key": 46,
+        "worst_pitch_cent": -19.803546,
+        "median_abs_pitch_cent": 1.563108,
+        "partial_count": 250,
+        "second_cent": 4.813448,
+        "partial_residual_p95_cent": 9.559454,
+        "slope_count": [
+          88,
+          80
+        ],
+        "median_db_s": [
+          -39.280838,
+          -4.915867
+        ],
+        "rising": [
+          0,
+          7
+        ],
+        "target_max_db": 0.804069,
+        "median_dynamic_db": 20.789482,
+        "inversions": [],
+        "peak_dbfs": 1.932349,
+        "peak_key": 25,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          7
+        ]
+      },
+      "chord_dbfs": [
+        8.113418,
+        8.113419
+      ]
+    },
+    "96000": {
+      "worst_change_db": -66.546648,
+      "pitch_change_cent": 0.024414,
+      "trimmed_change_cent": 0.199603,
+      "shortened": 2,
+      "extended": 0,
+      "max_duration_change_s": 0.6,
+      "max_level_change_db": 7.7e-05,
+      "peak_dbfs": [
+        1.563768,
+        1.563767
+      ],
+      "inversions": []
+    }
+  },
+  "Honky-tonk": {
+    "44100": {
+      "worst_change_db": -71.67994,
+      "pitch_change_cent": 0.005727,
+      "trimmed_change_cent": 0.006921,
+      "shortened": 2,
+      "extended": 0,
+      "max_duration_change_s": 0.85,
+      "max_level_change_db": 9.8e-05,
+      "peak_dbfs": [
+        2.158305,
+        2.158367
+      ],
+      "inversions": []
+    },
+    "48000": {
+      "worst_change_db": -63.104032,
+      "pitch_change_cent": 0.011483,
+      "trimmed_change_cent": 6.926871,
+      "shortened": 36,
+      "extended": 0,
+      "max_duration_change_s": 2.5,
+      "max_level_change_db": 0.000548,
+      "v2": {
+        "pitch_count": 88,
+        "worst_pitch_key": 41,
+        "worst_pitch_cent": -15.451662,
+        "median_abs_pitch_cent": 7.589357,
+        "partial_count": 251,
+        "second_cent": 4.252868,
+        "partial_residual_p95_cent": 16.997331,
+        "slope_count": [
+          84,
+          75
+        ],
+        "median_db_s": [
+          -10.796188,
+          -8.272919
+        ],
+        "rising": [
+          1,
+          0
+        ],
+        "target_max_db": 1.017901,
+        "median_dynamic_db": 19.86221,
+        "inversions": [],
+        "peak_dbfs": 3.725112,
+        "peak_key": 108,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          7
+        ]
+      },
+      "candidate": {
+        "pitch_count": 88,
+        "worst_pitch_key": 41,
+        "worst_pitch_cent": -15.45166,
+        "median_abs_pitch_cent": 7.589351,
+        "partial_count": 251,
+        "second_cent": 4.252868,
+        "partial_residual_p95_cent": 16.997331,
+        "slope_count": [
+          84,
+          75
+        ],
+        "median_db_s": [
+          -10.796193,
+          -8.273059
+        ],
+        "rising": [
+          1,
+          0
+        ],
+        "target_max_db": 1.0179,
+        "median_dynamic_db": 19.862229,
+        "inversions": [],
+        "peak_dbfs": 3.725133,
+        "peak_key": 108,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          7
+        ]
+      },
+      "chord_dbfs": [
+        5.452866,
+        5.452916
+      ]
+    },
+    "96000": {
+      "worst_change_db": -71.689849,
+      "pitch_change_cent": 0.005727,
+      "trimmed_change_cent": 0.006922,
+      "shortened": 2,
+      "extended": 0,
+      "max_duration_change_s": 0.85,
+      "max_level_change_db": 5.5e-05,
+      "peak_dbfs": [
+        3.69752,
+        3.697532
+      ],
+      "inversions": []
+    }
+  },
+  "Feltro morbido": {
+    "44100": {
+      "worst_change_db": -66.676878,
+      "pitch_change_cent": 0.002878,
+      "trimmed_change_cent": 0.092779,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 0.5,
+      "max_level_change_db": 0.000373,
+      "peak_dbfs": [
+        8.004548,
+        8.004556
+      ],
+      "inversions": []
+    },
+    "48000": {
+      "worst_change_db": -63.352684,
+      "pitch_change_cent": 0.006754,
+      "trimmed_change_cent": 0.123945,
+      "shortened": 12,
+      "extended": 0,
+      "max_duration_change_s": 0.95,
+      "max_level_change_db": 0.000666,
+      "v2": {
+        "pitch_count": 88,
+        "worst_pitch_key": 33,
+        "worst_pitch_cent": -18.208951,
+        "median_abs_pitch_cent": 0.954859,
+        "partial_count": 251,
+        "second_cent": 3.363917,
+        "partial_residual_p95_cent": 3.394613,
+        "slope_count": [
+          88,
+          82
+        ],
+        "median_db_s": [
+          -19.333661,
+          -2.689927
+        ],
+        "rising": [
+          0,
+          6
+        ],
+        "target_max_db": 1.101699,
+        "median_dynamic_db": 24.491047,
+        "inversions": [],
+        "peak_dbfs": 10.460897,
+        "peak_key": 23,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          1,
+          29
+        ]
+      },
+      "candidate": {
+        "pitch_count": 88,
+        "worst_pitch_key": 33,
+        "worst_pitch_cent": -18.208951,
+        "median_abs_pitch_cent": 0.954863,
+        "partial_count": 251,
+        "second_cent": 3.363917,
+        "partial_residual_p95_cent": 3.394613,
+        "slope_count": [
+          88,
+          82
+        ],
+        "median_db_s": [
+          -19.333655,
+          -2.689927
+        ],
+        "rising": [
+          0,
+          6
+        ],
+        "target_max_db": 1.101687,
+        "median_dynamic_db": 24.490989,
+        "inversions": [],
+        "peak_dbfs": 10.460949,
+        "peak_key": 23,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          1,
+          29
+        ]
+      },
+      "chord_dbfs": [
+        9.259511,
+        9.2595
+      ]
+    },
+    "96000": {
+      "worst_change_db": -66.633062,
+      "pitch_change_cent": 0.002879,
+      "trimmed_change_cent": 0.092777,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 0.5,
+      "max_level_change_db": 0.0,
+      "peak_dbfs": [
+        7.92059,
+        7.92059
+      ],
+      "inversions": []
+    }
+  },
+  "Chitarra": {
+    "44100": {
+      "worst_change_db": -73.770514,
+      "pitch_change_cent": 4.4e-05,
+      "trimmed_change_cent": 4.4e-05,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 1.05,
+      "max_level_change_db": 0.000147,
+      "peak_dbfs": [
+        -2.816674,
+        -2.816704
+      ],
+      "inversions": [
+        108
+      ]
+    },
+    "48000": {
+      "worst_change_db": -70.737306,
+      "pitch_change_cent": 0.000662,
+      "trimmed_change_cent": 0.000563,
+      "shortened": 26,
+      "extended": 1,
+      "max_duration_change_s": 4.8,
+      "max_level_change_db": 0.000328,
+      "v2": {
+        "pitch_count": 88,
+        "worst_pitch_key": 43,
+        "worst_pitch_cent": -18.429191,
+        "median_abs_pitch_cent": 1.032812,
+        "partial_count": 253,
+        "second_cent": 0.248536,
+        "partial_residual_p95_cent": 10.941097,
+        "slope_count": [
+          88,
+          88
+        ],
+        "median_db_s": [
+          -27.839331,
+          -13.146424
+        ],
+        "rising": [
+          0,
+          0
+        ],
+        "target_max_db": 1.333281,
+        "median_dynamic_db": 10.898413,
+        "inversions": [
+          107,
+          108
+        ],
+        "peak_dbfs": 10.09079,
+        "peak_key": 108,
+        "force": 0.1,
+        "over_fs": [
+          1,
+          0,
+          0
+        ]
+      },
+      "candidate": {
+        "pitch_count": 88,
+        "worst_pitch_key": 43,
+        "worst_pitch_cent": -18.429179,
+        "median_abs_pitch_cent": 1.032812,
+        "partial_count": 253,
+        "second_cent": 0.248536,
+        "partial_residual_p95_cent": 10.941098,
+        "slope_count": [
+          88,
+          88
+        ],
+        "median_db_s": [
+          -27.839326,
+          -13.146425
+        ],
+        "rising": [
+          0,
+          0
+        ],
+        "target_max_db": 1.333284,
+        "median_dynamic_db": 10.898408,
+        "inversions": [
+          107,
+          108
+        ],
+        "peak_dbfs": 10.090768,
+        "peak_key": 108,
+        "force": 0.1,
+        "over_fs": [
+          1,
+          0,
+          0
+        ]
+      },
+      "chord_dbfs": [
+        3.07592,
+        3.075915
+      ]
+    },
+    "96000": {
+      "worst_change_db": -74.649191,
+      "pitch_change_cent": 4.4e-05,
+      "trimmed_change_cent": 4.4e-05,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 0.7,
+      "max_level_change_db": 1.9e-05,
+      "peak_dbfs": [
+        -2.713509,
+        -2.713509
+      ],
+      "inversions": [
+        108
+      ]
+    }
+  },
+  "Corde metalliche": {
+    "44100": {
+      "worst_change_db": -62.519513,
+      "pitch_change_cent": 0.002062,
+      "trimmed_change_cent": 0.002274,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 0.4,
+      "max_level_change_db": 5.5e-05,
+      "peak_dbfs": [
+        -0.549138,
+        -0.549164
+      ],
+      "inversions": []
+    },
+    "48000": {
+      "worst_change_db": -48.587938,
+      "pitch_change_cent": 0.039282,
+      "trimmed_change_cent": 0.037384,
+      "shortened": 4,
+      "extended": 0,
+      "max_duration_change_s": 0.55,
+      "max_level_change_db": 0.000974,
+      "v2": {
+        "pitch_count": 88,
+        "worst_pitch_key": 33,
+        "worst_pitch_cent": -3.707255,
+        "median_abs_pitch_cent": 0.128453,
+        "partial_count": 234,
+        "second_cent": 33.726926,
+        "partial_residual_p95_cent": 1.522344,
+        "slope_count": [
+          88,
+          84
+        ],
+        "median_db_s": [
+          -8.704682,
+          -5.710996
+        ],
+        "rising": [
+          0,
+          0
+        ],
+        "target_max_db": 0.773179,
+        "median_dynamic_db": 20.039427,
+        "inversions": [],
+        "peak_dbfs": -0.550816,
+        "peak_key": 21,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          0
+        ]
+      },
+      "candidate": {
+        "pitch_count": 88,
+        "worst_pitch_key": 33,
+        "worst_pitch_cent": -3.70725,
+        "median_abs_pitch_cent": 0.12845,
+        "partial_count": 234,
+        "second_cent": 33.726926,
+        "partial_residual_p95_cent": 1.522344,
+        "slope_count": [
+          88,
+          84
+        ],
+        "median_db_s": [
+          -8.704683,
+          -5.713217
+        ],
+        "rising": [
+          0,
+          0
+        ],
+        "target_max_db": 0.773142,
+        "median_dynamic_db": 20.039431,
+        "inversions": [],
+        "peak_dbfs": -0.55082,
+        "peak_key": 21,
+        "force": 1.0,
+        "over_fs": [
+          0,
+          0,
+          0
+        ]
+      },
+      "chord_dbfs": [
+        5.153263,
+        5.15327
+      ]
+    },
+    "96000": {
+      "worst_change_db": -62.515741,
+      "pitch_change_cent": 0.002062,
+      "trimmed_change_cent": 0.002274,
+      "shortened": 1,
+      "extended": 0,
+      "max_duration_change_s": 0.4,
+      "max_level_change_db": 6.3e-05,
+      "peak_dbfs": [
+        0.072895,
+        0.072889
+      ],
+      "inversions": []
+    }
+  },
+  "pluck_48000": {
+    "104": {
+      "max_peak_dbfs": -13.137172,
+      "peak_velocity": 10,
+      "worst_step_db": -1.482696,
+      "step_to": 11
+    },
+    "105": {
+      "max_peak_dbfs": -13.814488,
+      "peak_velocity": 9,
+      "worst_step_db": -1.797298,
+      "step_to": 10
+    },
+    "106": {
+      "max_peak_dbfs": -13.737259,
+      "peak_velocity": 7,
+      "worst_step_db": -3.124724,
+      "step_to": 8
+    },
+    "107": {
+      "max_peak_dbfs": 2.873215,
+      "peak_velocity": 5,
+      "worst_step_db": -15.188612,
+      "step_to": 6
+    },
+    "108": {
+      "max_peak_dbfs": 10.129521,
+      "peak_velocity": 13,
+      "worst_step_db": -18.261718,
+      "step_to": 14
+    }
+  }
+}
