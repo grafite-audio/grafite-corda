@@ -4,6 +4,7 @@ Physical modeling lab for struck and plucked strings: tune, play and export pian
 Physical modelling of struck and plucked strings. The Python lab is a
 standalone reference. Native GRAFITE playback is planned.
 
+- [C1a convergence study](docs/C1a.md) and [metrics](audit/c1a.json)
 - [C0 evidence and decisions](docs/C0.md)
 - [Machine-readable baseline](audit/results.json)
 - [Lab guide](corda_lab/README.md) and [bank format](corda_lab/docs/FORMATS.md)
@@ -11,7 +12,7 @@ standalone reference. Native GRAFITE playback is planned.
 Use a Python environment with NumPy. From the repository root run
 
 ```sh
-./audit/check.sh
+./audit/check_c1a.sh
 (cd corda_lab && python3 -m unittest -v)
 python3 corda_lab/corda_app.py
 ```
