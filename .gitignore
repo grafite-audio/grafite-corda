@@ -6,3 +6,5 @@ __pycache__/
 *.gbk
 corda_lab/configurazioni/
 corda_lab/banchi/
+
+develop/output/

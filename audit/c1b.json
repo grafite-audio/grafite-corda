@@ -1,0 +1,274 @@
+{
+  "sweep": {
+    "grand": {
+      "v2_min_resistance": 0.0005005976579328649,
+      "implicit_min_resistance": 0.0005005976579322101,
+      "traction_min_resistance": 0.0006123317348217393,
+      "v2_residual": 2.2638326830705962e-07,
+      "implicit_residual": 6.241324361206548e-16,
+      "balance_error": 2.344235916496018e-12,
+      "moment_fraction": 0.4664303491989514,
+      "hinged_min_resistance": 0.0006153443670775438
+    },
+    "stress": {
+      "v2_min_resistance": 0.02502988282888744,
+      "implicit_min_resistance": 0.02502988266358951,
+      "traction_min_resistance": 0.030616586619851883,
+      "v2_residual": 0.0005550360856233066,
+      "implicit_residual": 6.72484402247263e-16,
+      "balance_error": 1.0516032489249483e-12,
+      "moment_fraction": 0.46643031097285,
+      "hinged_min_resistance": 0.030767218236359327
+    },
+    "flexible": {
+      "v2_min_resistance": 4.9799560714654295e-05,
+      "implicit_min_resistance": 4.979956060081999e-05,
+      "traction_min_resistance": 0.0003002026629349028,
+      "v2_residual": 0.0015976251493774495,
+      "implicit_residual": 4.336450064899152e-16,
+      "balance_error": 4.418687638008123e-14,
+      "moment_fraction": 0.0,
+      "hinged_min_resistance": 0.0003002026629349028
+    },
+    "stiff": {
+      "v2_min_resistance": 0.033575762310357256,
+      "implicit_min_resistance": 0.03357576230943262,
+      "traction_min_resistance": 0.0335953463359117,
+      "v2_residual": 2.2185518083527363e-07,
+      "implicit_residual": 6.915380651120217e-16,
+      "balance_error": 6.932232565759477e-13,
+      "moment_fraction": 0.5113862892413988,
+      "hinged_min_resistance": 0.02197600155442331
+    }
+  },
+  "renders": {
+    "grand_44100": {
+      "dispersion_bridge_db": [
+        -92.034,
+        -91.49,
+        -88.71,
+        -78.36
+      ],
+      "dispersion_audio_db": [
+        -111.278,
+        -104.736,
+        -95.238,
+        -89.747
+      ],
+      "traction_bridge_db": [
+        -92.378,
+        -98.019,
+        -86.73,
+        -75.97
+      ],
+      "traction_audio_db": [
+        -104.819,
+        -103.175,
+        -90.236,
+        -81.178
+      ],
+      "combined_bridge_db": [
+        -98.87,
+        -93.473,
+        -89.357,
+        -75.461
+      ],
+      "combined_audio_db": [
+        -108.276,
+        -105.37,
+        -93.21,
+        -83.988
+      ]
+    },
+    "grand_48000": {
+      "dispersion_bridge_db": [
+        -92.033,
+        -91.49,
+        -88.707,
+        -78.36
+      ],
+      "dispersion_audio_db": [
+        -111.29,
+        -104.729,
+        -95.136,
+        -89.412
+      ],
+      "traction_bridge_db": [
+        -92.378,
+        -98.019,
+        -86.73,
+        -75.97
+      ],
+      "traction_audio_db": [
+        -104.825,
+        -103.156,
+        -90.218,
+        -80.953
+      ],
+      "combined_bridge_db": [
+        -98.869,
+        -93.473,
+        -89.353,
+        -75.461
+      ],
+      "combined_audio_db": [
+        -108.28,
+        -105.355,
+        -93.197,
+        -83.864
+      ]
+    },
+    "grand_96000": {
+      "dispersion_bridge_db": [
+        -92.033,
+        -91.49,
+        -88.707,
+        -78.359
+      ],
+      "dispersion_audio_db": [
+        -111.302,
+        -104.856,
+        -95.204,
+        -90.376
+      ],
+      "traction_bridge_db": [
+        -92.378,
+        -98.019,
+        -86.73,
+        -75.97
+      ],
+      "traction_audio_db": [
+        -104.827,
+        -103.234,
+        -90.252,
+        -81.533
+      ],
+      "combined_bridge_db": [
+        -98.869,
+        -93.473,
+        -89.353,
+        -75.461
+      ],
+      "combined_audio_db": [
+        -108.281,
+        -105.473,
+        -93.231,
+        -84.334
+      ]
+    },
+    "stress_44100": {
+      "dispersion_bridge_db": [
+        -55.535,
+        -54.799,
+        -47.481,
+        -42.549
+      ],
+      "dispersion_audio_db": [
+        -65.694,
+        -64.472,
+        -56.18,
+        -50.452
+      ],
+      "traction_bridge_db": [
+        -84.439,
+        -84.554,
+        -75.37,
+        -68.368
+      ],
+      "traction_audio_db": [
+        -84.808,
+        -86.02,
+        -77.98,
+        -70.621
+      ],
+      "combined_bridge_db": [
+        -55.697,
+        -54.986,
+        -47.738,
+        -42.85
+      ],
+      "combined_audio_db": [
+        -65.994,
+        -65.002,
+        -56.73,
+        -51.13
+      ]
+    },
+    "stress_48000": {
+      "dispersion_bridge_db": [
+        -55.535,
+        -54.799,
+        -47.481,
+        -42.549
+      ],
+      "dispersion_audio_db": [
+        -65.704,
+        -64.456,
+        -56.187,
+        -50.102
+      ],
+      "traction_bridge_db": [
+        -84.439,
+        -84.554,
+        -75.37,
+        -68.368
+      ],
+      "traction_audio_db": [
+        -84.802,
+        -86.021,
+        -77.937,
+        -70.379
+      ],
+      "combined_bridge_db": [
+        -55.697,
+        -54.986,
+        -47.737,
+        -42.85
+      ],
+      "combined_audio_db": [
+        -66.003,
+        -64.984,
+        -56.74,
+        -50.771
+      ]
+    },
+    "stress_96000": {
+      "dispersion_bridge_db": [
+        -55.535,
+        -54.799,
+        -47.481,
+        -42.549
+      ],
+      "dispersion_audio_db": [
+        -65.705,
+        -64.54,
+        -56.238,
+        -51.174
+      ],
+      "traction_bridge_db": [
+        -84.439,
+        -84.554,
+        -75.37,
+        -68.368
+      ],
+      "traction_audio_db": [
+        -84.802,
+        -86.021,
+        -77.95,
+        -71.214
+      ],
+      "combined_bridge_db": [
+        -55.697,
+        -54.986,
+        -47.737,
+        -42.85
+      ],
+      "combined_audio_db": [
+        -66.005,
+        -65.074,
+        -56.794,
+        -51.863
+      ]
+    }
+  }
+}

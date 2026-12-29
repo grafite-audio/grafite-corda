@@ -38,9 +38,10 @@ def cubic(board, w, step=6):
 
 
 def responses(params, fs, period=PERIOD, sigma=SHIFT, grid='dense',
-              factor=1, taper=True, notes=NOTES, seconds=SECONDS):
+              factor=1, taper=True, notes=NOTES, seconds=SECONDS,
+              model=m.Strumento):
     """Return target-rate samples with discrete impulse normalization."""
-    s = m.Strumento(dict(params, durata=seconds), fs)
+    s = model(dict(params, durata=seconds), fs)
     # Keep physical parameters identical even above the lab's rate range.
     s.fs = fs * factor
     n = round(s.fs * period)
