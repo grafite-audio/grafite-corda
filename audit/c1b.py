@@ -1,29 +1,7 @@
 """Experimental propagation and bridge load for the C1b audit only."""
 import numpy as np
 
-
-def wave(omega, string, *, traction=True):
-    """Solve the implicit dispersion relation for exp(i omega t - i k x).
-
-    Args:
-        omega: Nonnegative angular frequencies, optionally shifted down.
-        string: Physical coefficients returned by Strumento.corda.
-        traction: Include the spatial damping term in the endpoint force.
-
-    Returns:
-        Wave number and force factor. The latter is not force / velocity.
-    """
-    w = np.asarray(omega, dtype=complex)
-    mu = string['mu']
-    ei = string['EI']
-    viscous = 2j * w * mu * string['b2']
-    a = string['T'] + viscous
-    d = mu * w * (w - 2j * string['b1'])
-    q = 2 * d / (a + np.sqrt(a * a + 4 * ei * d))
-    k = np.sqrt(q)
-    # Choose the decaying root on the shifted DC axis as well.
-    k = np.where(k.imag > 0, -k, k)
-    return k, k * ((a if traction else string['T']) + ei * q)
+from candidate import wave
 
 
 def resistance(omega, string, solver=wave):

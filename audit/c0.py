@@ -6,6 +6,8 @@ import platform
 
 import numpy as np
 
+from candidate import dense
+
 import motore as m
 
 
@@ -33,14 +35,6 @@ def exact(w, c):
     k[0] = -1j * np.sqrt(-q[0].real)  # Negative imaginary axis at DC.
     check(np.all(k.imag <= 0), 'growing wave')
     return k, (c['T'] + c['EI'] * q) * k
-
-
-def dense(board, w):
-    result = np.zeros_like(w)
-    for f, q, mass, _, _ in board.modi:
-        r = 2 * np.pi * f
-        result += 1 / (mass * (r * r - w * w + 1j * w * r / q))
-    return result
 
 
 def compare(params):

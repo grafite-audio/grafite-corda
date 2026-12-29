@@ -188,10 +188,10 @@ def valida(parametri):
     return esito
 
 
-def impronta(parametri, fs):
+def impronta(parametri, fs, engine=VERSIONE):
     """Identifica i soli parametri che richiedono il ricalcolo."""
     d = {k: v for k, v in parametri.items() if not SCHEMA[k]['vivo']}
-    testo = json.dumps([VERSIONE, fs, d], sort_keys=True)
+    testo = json.dumps([engine, fs, d], sort_keys=True)
     return hashlib.sha256(testo.encode()).hexdigest()[:16]
 
 
@@ -205,7 +205,7 @@ def frequenza(midi, la4=440.0):
     return la4 * 2.0 ** ((midi - 69) / 12)
 
 
-def eccitazione(p, midi, forza, fs):
+def eccitazione(p, midi, forza, fs, *, bounded=False):
     """Impulso di forza; forza tra 0 e 1. La stessa formula e' in app.js."""
     x = _posizione(midi)
     durata = (p['contatto_bassi'] ** (1 - x) * p['contatto_acuti'] ** x *
@@ -220,11 +220,19 @@ def eccitazione(p, midi, forza, fs):
         # Rilascio: gradino smussato, con una lenta perdita per evitare la
         # componente continua. Livello riportato a quello del martelletto.
         tau = 0.02 * fs
-        j = np.arange(n + int(6 * tau))
+        frequency = frequenza(midi, p['la4'])
+        if bounded:
+            # Keep the fractional ramp away from the first spectral null.
+            cycles = durata * frequency
+            n = max(4.0, durata * fs / (1 + (2 * cycles) ** 4) ** 0.25)
+        j = np.arange(int(np.ceil(n)) + int(6 * tau))
         h = np.where(j < n, (1 - np.cos(np.pi * np.minimum(j, n) / n)) / 2, 1.0)
         h = h * np.exp(-j / tau)
-        w = 2 * np.pi * frequenza(midi, p['la4']) / fs
-        h = 0.6 * h / abs(np.sum(h * np.exp(-1j * w * j)))
+        w = 2 * np.pi * frequency / fs
+        denominator = abs(np.sum(h * np.exp(-1j * w * j)))
+        if bounded:
+            denominator = max(denominator, 0.5 / abs(1 - np.exp(-1j * w)))
+        h = 0.6 * h / denominator
     if p['taglio'] < 20000:
         s = np.sqrt(2) / (2 * np.pi * p['taglio']) * fs
         m = int(np.ceil(4 * s))
@@ -356,12 +364,25 @@ def convolvi(a, b):
 class Strumento:
     """Una configurazione, con i risultati intermedi condivisi tra le note."""
 
+    engine = VERSIONE
+    level = LIVELLO
+    excite = staticmethod(eccitazione)
+
+    @classmethod
+    def fingerprint(cls, params, fs):
+        return impronta(params, fs, cls.engine)
+
+    @classmethod
+    def gain(cls, params, key, bands, reference, fs):
+        return guadagno(params, key, bands, reference, fs,
+                        excite=cls.excite, level=cls.level)
+
     def __init__(self, parametri, fs=48000):
         if fs not in FREQUENZE:
             raise ValueError('frequenza di campionamento non valida')
         self.p = valida(parametri)
         self.fs = fs
-        self.id = impronta(self.p, fs)
+        self.id = self.fingerprint(self.p, fs)
         self.tavola = Tavola(self.p, fs)
         self._lock = threading.Lock()
         self._griglie = {}
@@ -438,8 +459,11 @@ class Strumento:
                         altre += self._rigidezza_nota(w, m)
                 banda = np.exp(-(w / (2 * np.pi * BANDA)) ** 2 -
                                2j * w / BANDA)
-                voce[1] = (n, sigma, w, C, altre, banda)
+                voce[1] = (n, sigma, w, C, altre, self._band(w, banda))
             return voce[1]
+
+    def _band(self, w, band):
+        return band
 
     def _rigidezza_nota(self, w, midi):
         """P[0,0]/P[0,1] di una nota non suonata, corde all'unisono."""
@@ -499,7 +523,7 @@ class Strumento:
 
     def completo(self, corda, midi, forza, p=None):
         """Eccitazione * corda * tavola, stereo, senza guadagni."""
-        x = convolvi(corda, eccitazione(p or self.p, midi, forza, self.fs))
+        x = convolvi(corda, self.excite(p or self.p, midi, forza, self.fs))
         if not self.tavola.attiva:
             return np.array([x, x])
         h = self.impulso_tavola()
@@ -543,21 +567,23 @@ def _pesi_a(f):
              np.sqrt((q + 107.7 ** 2) * (q + 737.9 ** 2))))
 
 
-def volume(p, bande, midi, fs):
+def volume(p, bande, midi, fs, excite=eccitazione):
     """Volume percepito con l'eccitazione attuale, a forza media.
 
     La stessa formula e' in app.js.
     """
-    k = eccitazione(p, midi, 0.5, fs)
+    k = excite(p, midi, 0.5, fs)
     fase = np.exp(-2j * np.pi / fs * np.outer(CENTRI, np.arange(len(k))))
     return float(np.sqrt(np.sum(bande * abs(fase @ k) ** 2)))
 
 
-def guadagno(p, midi, bande, riferimento, fs):
+def guadagno(p, midi, bande, riferimento, fs, *,
+             excite=eccitazione, level=LIVELLO):
     """Guadagno di una nota. La stessa formula e' in app.js."""
-    v, v0 = volume(p, bande, midi, fs), volume(p, riferimento, RIFERIMENTO, fs)
+    v = volume(p, bande, midi, fs, excite)
+    v0 = volume(p, riferimento, RIFERIMENTO, fs, excite)
     x = _posizione(midi) - _posizione(RIFERIMENTO)
-    return (LIVELLO / v0 * (v0 / v) ** (p['uniforma'] / 100) *
+    return (level / v0 * (v0 / v) ** (p['uniforma'] / 100) *
             10 ** (p['pendenza'] * x / 20))
 
 

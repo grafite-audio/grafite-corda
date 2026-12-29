@@ -20,7 +20,7 @@ const numero = (v, cifre = 3) => {
   return Number(v.toFixed(d)).toLocaleString("it-IT", {maximumFractionDigits: 3, useGrouping: false});
 };
 
-let schema = {}, fabbrica = [], LIVELLO, CENTRI;
+let schema = {}, fabbrica = [], LIVELLO, CENTRI, engine = 2;
 let P = {};                                  // parametri attivi
 const memorie = [null, null], nomi = ["Gran coda", "Gran coda"], modificate = [false, false];
 let ab = 0;
@@ -89,18 +89,23 @@ function avviaAudio() {
 function eccitazione(p, midi, forza) {
   const x = posNota(midi);
   const durata = p.contatto_bassi ** (1 - x) * p.contatto_acuti ** x * 1e-3 * p.dinamica ** (1 - 2 * forza);
-  const n = Math.max(4, Math.floor(durata * FS + 0.5));
+  let n = Math.max(4, Math.floor(durata * FS + 0.5));
   let h;
   if (p.ecc_tipo === "impulso") h = [0.6];
   else if (p.ecc_tipo === "martelletto")
     h = Array.from({length: n}, (_, i) => Math.sin(Math.PI * i / n) ** p.forma / n);
   else {
     const tau = 0.02 * FS, w = 2 * Math.PI * p.la4 * 2 ** ((midi - 69) / 12) / FS;
-    h = Array.from({length: n + Math.floor(6 * tau)}, (_, i) =>
+    if (engine === 3) {
+      const cycles = durata * (p.la4 * 2 ** ((midi - 69) / 12));
+      n = Math.max(4, durata * FS / (1 + (2 * cycles) ** 4) ** 0.25);
+    }
+    h = Array.from({length: Math.ceil(n) + Math.floor(6 * tau)}, (_, i) =>
       (i < n ? (1 - Math.cos(Math.PI * i / n)) / 2 : 1) * Math.exp(-i / tau));
     let re = 0, im = 0;
     h.forEach((v, i) => { re += v * Math.cos(w * i); im -= v * Math.sin(w * i); });
-    const g = 0.6 / Math.hypot(re, im);
+    const floor = engine === 3 ? 0.25 / Math.abs(Math.sin(w / 2)) : 0;
+    const g = 0.6 / Math.max(Math.hypot(re, im), floor);
     h = h.map(v => v * g);
   }
   if (p.taglio < 20000) {
@@ -900,6 +905,11 @@ async function avvia() {
   schema = Object.fromEntries(d.parametri.map(p => [p.id, p]));
   fabbrica = d.fabbrica;
   LIVELLO = d.livello; CENTRI = d.centri;
+  engine = d.engine ?? 2;
+  if (engine === 3) {
+    document.title = "Corda | Anteprima v3";
+    document.querySelector(".identity h1 span").textContent = "Anteprima v3";
+  }
   P = Object.fromEntries(d.parametri.map(p => [p.id, p.valore]));
   memorie[0] = P; memorie[1] = {...P};
   avviaAudio();

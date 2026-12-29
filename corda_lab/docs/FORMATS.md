@@ -74,4 +74,9 @@ I campioni sono in virgola mobile e, suonando forte, possono superare 1: chi leg
 
 I coefficienti valgono solo per la frequenza di campionamento del banco. Un esempio completo è nel test `test_impulso_ricostruisce_il_suono_completo`.
 
+Con il motore 3 in anteprima, usa `Candidate.excite` di `candidate.py`
+per il plettro al punto 2. Il guadagno della regione incorpora già
+l’attenuazione di 15 dB. Non applicarla due volte. Il motore del banco
+è indicato in `generator.engine`. Vedi il [contratto](../../docs/PREVIEW.md).
+
 GRAFITE non legge ancora questo formato.

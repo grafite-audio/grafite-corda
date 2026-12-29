@@ -69,7 +69,8 @@ def scrivi_atomico(percorso, testo):
 class Laboratorio:
     """Strumenti e note calcolate, condivisi tra le richieste."""
 
-    def __init__(self):
+    def __init__(self, model=motore.Strumento):
+        self.model = model
         self.lock = threading.Lock()
         self.strumenti = OrderedDict()
         self.note = OrderedDict()
@@ -82,11 +83,11 @@ class Laboratorio:
 
     def prepara(self, parametri, fs):
         p = motore.valida(parametri)
-        id = motore.impronta(p, fs)
+        id = self.model.fingerprint(p, fs)
         with self.lock:
             s = self.strumenti.get(id)
             if s is None:
-                s = self.strumenti[id] = motore.Strumento(p, fs)
+                s = self.strumenti[id] = self.model(p, fs)
                 while len(self.strumenti) > 6:
                     vecchio, _ = self.strumenti.popitem(last=False)
                     for k in [k for k in self.note if k[0] == vecchio]:
@@ -168,7 +169,7 @@ class Laboratorio:
         scrittore = None
         try:
             BANCHI.mkdir(parents=True, exist_ok=True)
-            s = motore.Strumento(p, fs)
+            s = self.model(p, fs)
             scrittore = banco.Scrittore(percorso)
             radici = list(range(da, a + 1, passo))
             rif = s.bande_riferimento()
@@ -179,7 +180,7 @@ class Laboratorio:
                 if self.annulla.is_set():
                     raise InterruptedError()
                 y = s.risposta_corda(midi, soglia)
-                g = motore.guadagno(p, midi, s.bande(y), rif, fs)
+                g = s.gain(p, midi, s.bande(y), rif, fs)
                 basso = da if i == 0 else midi - (passo - 1) // 2
                 alto = (a if i == len(radici) - 1
                         else radici[i + 1] - (passo - 1) // 2 - 1)
@@ -205,8 +206,8 @@ class Laboratorio:
                 'sample_type': 'float32le', 'layout': 'planar',
                 'created': dt.datetime.now(dt.timezone.utc).isoformat(
                     timespec='seconds'),
-                'generator': {'name': 'corda_lab', 'engine': motore.VERSIONE},
-                'configuration': documento(nome, p)}
+                'generator': {'name': 'corda_lab', 'engine': s.engine},
+                'configuration': documento(nome, p, s.engine)}
             if modo == 'string_impulse':
                 info['body'] = corpo(s)
             scrittore.chiudi(info)
@@ -239,8 +240,8 @@ def corpo(s):
         for i, m in enumerate(s.tavola.modi.tolist())]}
 
 
-def documento(nome, parametri):
-    return {'format': FORMATO, 'version': 1, 'engine': motore.VERSIONE,
+def documento(nome, parametri, engine=motore.VERSIONE):
+    return {'format': FORMATO, 'version': 1, 'engine': engine,
             'name': nome, 'parameters': parametri}
 
 
@@ -329,7 +330,8 @@ class Richiesta(BaseHTTPRequestHandler):
         if via == '/api/schema':
             return self._json({'parametri': motore.PARAMETRI,
                                'fabbrica': motore.DI_FABBRICA,
-                               'livello': motore.LIVELLO,
+                               'livello': self.lab.model.level,
+                               'engine': self.lab.model.engine,
                                'centri': motore.CENTRI.tolist(),
                                'cartella': str(BANCHI)})
         if via == '/api/nota':
@@ -386,7 +388,8 @@ class Richiesta(BaseHTTPRequestHandler):
             if file.exists() and not r.get('sovrascrivi'):
                 raise FileExistsError('Esiste già una configurazione con '
                                       'questo nome')
-            doc = documento(nome, motore.valida(r.get('parametri')))
+            doc = documento(nome, motore.valida(r.get('parametri')),
+                            self.lab.model.engine)
             scrivi_atomico(file, json.dumps(doc, indent=2, ensure_ascii=False))
             return self._json({'nome': nome, 'file': str(file)})
         if self.path == '/api/carica':
@@ -411,9 +414,11 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
-def crea_server(porta):
-    Richiesta.lab = Laboratorio()
-    return Server(('127.0.0.1', porta), Richiesta)
+def crea_server(porta, model=motore.Strumento):
+    class Handler(Richiesta):
+        lab = Laboratorio(model)
+
+    return Server(('127.0.0.1', porta), Handler)
 
 
 def main():
@@ -422,11 +427,17 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--porta', type=int, default=8765)
     p.add_argument('--no-browser', action='store_true')
+    p.add_argument('--candidate', action='store_true',
+                   help='Anteprima del motore 3, anche per le esportazioni')
     a = p.parse_args()
+    model = motore.Strumento
+    if a.candidate:
+        from candidate import Candidate
+        model = Candidate
     try:
-        server = crea_server(a.porta)
+        server = crea_server(a.porta, model)
     except OSError:
-        server = crea_server(0)             # porta occupata: una libera
+        server = crea_server(0, model)             # porta occupata: una libera
     indirizzo = 'http://127.0.0.1:%d/' % server.server_address[1]
     print('Corda è attivo su {}\nCtrl+C per chiudere.'.format(indirizzo),
           flush=True)

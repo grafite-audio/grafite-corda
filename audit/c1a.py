@@ -7,7 +7,8 @@ from pathlib import Path
 import numpy as np
 
 import motore as m
-from c0 import check, db, dense
+from c0 import check, db
+from candidate import cubic, dense
 
 NOTES = (21, 60, 84, 108)
 SECONDS = 2
@@ -15,26 +16,6 @@ PERIOD = 2.5
 SHIFT = np.log(1000) / PERIOD
 CASES = {'grand': {}, 'stress': dict(perdite=50, perdite_acute=50,
                                      q_tavola=150)}
-
-
-def cubic(board, w, step=6):
-    """Four-point Lagrange interpolation on v2's six-bin upper grid."""
-    start = np.searchsorted(w.real, 2 * np.pi * 3000)
-    knots = np.arange(start, len(w), step)
-    stop = knots[-1]
-    result = np.empty_like(w)
-    result[:start] = dense(board, w[:start])
-    result[stop:] = dense(board, w[stop:])
-    values = dense(board, w[knots])
-    i = np.arange(stop - start)
-    j = np.clip(i // step, 1, len(knots) - 3)
-    x = i / step - j
-    result[start:stop] = (
-        -x * (x - 1) * (x - 2) * values[j - 1] / 6
-        + (x + 1) * (x - 1) * (x - 2) * values[j] / 2
-        - (x + 1) * x * (x - 2) * values[j + 1] / 2
-        + (x + 1) * x * (x - 1) * values[j + 2] / 6)
-    return result
 
 
 def responses(params, fs, period=PERIOD, sigma=SHIFT, grid='dense',

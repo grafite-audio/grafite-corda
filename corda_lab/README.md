@@ -11,6 +11,12 @@ python3 corda_app.py
 
 Si apre il browser. Servono Python 3.8 o successivo e numpy (`python3 -m pip install numpy`). Per chiudere: Ctrl+C nel terminale. Il programma risponde solo a questo computer.
 
+Per provare il motore 3 usa `python3 corda_app.py --candidate`.
+La pagina indica “Anteprima v3”. Il livello è attenuato di 15 dB
+rispetto alla v2. Il motore selezionato vale anche per le esportazioni.
+Le due versioni condividono le cartelle di salvataggio. Usa nomi distinti
+per confrontare i file. Vedi [note tecniche](../docs/PREVIEW.md).
+
 ## Come si usa
 
 | Azione | Come |
