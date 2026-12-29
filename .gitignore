@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+*.log
+*.gbk
+corda_lab/configurazioni/
+corda_lab/banchi/
