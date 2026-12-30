@@ -19,3 +19,4 @@ Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS
 - [C1c.1 combined corrections](PREVIEW.md)
 - [C1d reference selection](C1d.md) and [fixtures](../audit/reference.json)
 - [C2 native GBK reader and verification](C2.md)
+- [C3 native rendered voice and WAV audition](C3.md)

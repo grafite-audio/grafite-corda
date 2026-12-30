@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the standalone reader without changing the lab environment.
+# Build the standalone reader and renderer without changing the lab environment.
 set -eu
 build=develop/output/native
 python=$("${PYTHON:-python3}" -c 'import sys; print(sys.executable)')

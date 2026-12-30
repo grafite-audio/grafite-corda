@@ -6,20 +6,32 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [C2](C2.md), [C1d](C1d.md), the [playback contract](PREVIEW.md) and
+   [C3](C3.md), [C2](C2.md), [C1d](C1d.md), the [playback contract](PREVIEW.md) and
    [GBK 1](../corda_lab/docs/FORMATS.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See C2 for dependencies.
-3. On a host with loopback access run
-   `(cd corda_lab && python3 -m unittest -v)`. Verify the lab in a browser,
-   including audio and MIDI, before changing the launch default.
-4. Proposed C3 scope is offline native final_audio playback. Start with
-   an allocation-free block renderer over prepared regions. Check root
-   pitch, transposed playback, velocity boundaries, gain, end of sample
-   and block partition invariance. Compare complete buffers with Python.
-   Keep the daemon unchanged until the offline contract is verified.
-   Dynamic string_impulse playback will also require validated excitation
-   settings and the C1d bridge, excitation and stereo comparisons.
+3. For listening, export a final_audio bank and use the [C3 audition
+   command](C3.md). Keep engine 2 as the lab default until listening
+   and MIDI checks support a change.
+4. Proposed C4 scope is native string_impulse playback. Retain and
+   validate engine-specific excitation settings from the GBK configuration,
+   including legacy aliases. Generate matched excitation kernels, apply
+   bridge gain once, then add stereo board radiation or rigid bypass.
+   Compare the three stages against [C1d](C1d.md) at all three rates.
+   Account for the finite Python board response and independent board
+   tail lifetime. Keep GRAFITE integration separate until parity is measured.
+
+## C3 acceptance
+
+| Item | Evidence |
+|---|---|
+| Baseline | Corda develop 0e9e2b7. User confirmed local C2 checks including real HTTP sockets and native Release |
+| Scope | Standalone rendered stereo voice and WAV audition tool. No changes to the lab, daemon or GRAFITE repository |
+| Offline | C0–C1d regression passed. Both native CTest targets passed in Release and Debug with AddressSanitizer and UndefinedBehaviorSanitizer on macOS arm64 |
+| Root playback | All eight C1d cases matched stored samples exactly. Irregular block partitions matched single-buffer output |
+| Transposition | Relative L2 errors −116.54, −118.58, −119.56 and −120.51 dB at −1, +1, +2 and +3 semitones. A4 = 442 Hz lab bank passed the boundary test |
+| Alias probe | At 48 kHz, +3 semitones, 23 kHz residual −84.63 dB relative to the 256 Hz reference |
+| Pending | Listening, interactive browser, MIDI hardware, other platforms, hosted CI and real-time performance |
 
 ## C2 acceptance
 
@@ -31,7 +43,7 @@ Work on develop. Keep main unchanged until explicit consolidation.
 | Native | Release and Debug with warnings as errors passed. Debug included AddressSanitizer and UndefinedBehaviorSanitizer |
 | Parity | All 16 banks from the eight C1d cases matched the raw float32 reference sample for sample. Gain, lookup, mode and rejection tests passed |
 | Offline regression | C0 through C1d passed, including all 13 in-memory suite cases |
-| Sockets | Seven passed, six setup errors due to denied loopback bind. No host confirmation for C1d or C2 yet |
+| Sockets | Seven passed, six setup errors due to denied loopback bind. Host suite subsequently confirmed by user |
 | Outstanding | Interactive browser, hardware, hosted CI, other platforms and native rendering |
 
 ## C1d acceptance
