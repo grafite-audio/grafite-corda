@@ -3,7 +3,8 @@
 Corda models struck and plucked strings, including detuned unisons,
 a compliant bridge and stereo soundboard radiation. The standalone
 Python lab lets you edit instruments, play them and export GBK banks.
-Native GRAFITE playback is planned.
+The [C++20 reader](docs/C2.md) loads banks offline. Native GRAFITE
+playback is planned.
 
 ## Quick start
 
@@ -26,6 +27,9 @@ and CORDA_JOBS to control worker count. The second command needs loopback.
 ./audit/check_all.sh
 (cd corda_lab && python3 -m unittest -v)
 ```
+
+Run `./audit/check_native.sh` for the C++ reader with CMake, simdjson
+and OpenSSL Crypto installed. See [build instructions](docs/C2.md).
 
 ## Documentation
 

@@ -1,27 +1,38 @@
 # Development checkpoint
 
-Updated 2026-12-29. This is the rolling acceptance record for Corda.
+Updated 2026-12-30. This is the rolling acceptance record for Corda.
 Work on develop. Keep main unchanged until explicit consolidation.
 
 ## Resume here
 
-1. Check the current develop commit and local edits with `git status -sb`
-   and `git log -1 --oneline`. Read [C1d](C1d.md), the
-   [playback contract](PREVIEW.md) and [GBK 1](../corda_lab/docs/FORMATS.md).
-2. Run `./audit/check_all.sh` from the root with Python, NumPy and Node.
-   Set PYTHON to select an interpreter and CORDA_JOBS for parallel scans.
+1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
+   [C2](C2.md), [C1d](C1d.md), the [playback contract](PREVIEW.md) and
+   [GBK 1](../corda_lab/docs/FORMATS.md).
+2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
+   Set PYTHON to an interpreter containing NumPy. See C2 for dependencies.
 3. On a host with loopback access run
-   `(cd corda_lab && python3 -m unittest -v)`. Verify the page prepares
-   notes and updates the analysis in both engines. Check audio and MIDI
-   separately before changing the launch default.
-4. For C2, generate native fixtures with
-   `PYTHONPATH=corda_lab python3 audit/reference.py --output develop/output/reference`.
-   Inspect the current GRAFITE develop interfaces before adding a C++20
-   offline GBK reader. Start with validated headers, bounds, region
-   selection, checksums and final_audio gain. Test malformed inputs and
-   both engines. Keep file access and preparation outside audio processing.
-   Compare dynamic impulse playback against the staged signals before
-   enabling it. Native playback remains unimplemented.
+   `(cd corda_lab && python3 -m unittest -v)`. Verify the lab in a browser,
+   including audio and MIDI, before changing the launch default.
+4. Proposed C3 scope is offline native final_audio playback. Start with
+   an allocation-free block renderer over prepared regions. Check root
+   pitch, transposed playback, velocity boundaries, gain, end of sample
+   and block partition invariance. Compare complete buffers with Python.
+   Keep the daemon unchanged until the offline contract is verified.
+   Dynamic string_impulse playback will also require validated excitation
+   settings and the C1d bridge, excitation and stereo comparisons.
+
+## C2 acceptance
+
+| Item | Evidence |
+|---|---|
+| Baseline | Corda develop b4e1326. Inspected GRAFITE develop 6ccb30d. No GRAFITE repository changes |
+| Scope | Standalone C++20 reader for engines 2 and 3. Original lab launch defaults preserved |
+| Host | macOS arm64, AppleClang 21, CMake 4.5.1, simdjson 5.3.0, OpenSSL 4.1.0 |
+| Native | Release and Debug with warnings as errors passed. Debug included AddressSanitizer and UndefinedBehaviorSanitizer |
+| Parity | All 16 banks from the eight C1d cases matched the raw float32 reference sample for sample. Gain, lookup, mode and rejection tests passed |
+| Offline regression | C0 through C1d passed, including all 13 in-memory suite cases |
+| Sockets | Seven passed, six setup errors due to denied loopback bind. No host confirmation for C1d or C2 yet |
+| Outstanding | Interactive browser, hardware, hosted CI, other platforms and native rendering |
 
 ## C1d acceptance
 

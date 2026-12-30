@@ -10,6 +10,7 @@ Keep legacy spellings at input boundaries. Follow GRAFITE conventions,
 PEP 8 for Python and camelCase for browser functions. Group related
 changes with their tests and documentation.
 
-Run ./audit/check_all.sh and git diff --check. Run the socket tests
+Run ./audit/check_all.sh, ./audit/check_native.sh and git diff --check.
+Run the socket tests
 separately where loopback is available. Report hardware, browser and
 hosted CI results separately. Keep generated data under develop/output/.
