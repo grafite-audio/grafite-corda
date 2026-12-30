@@ -1,0 +1,32 @@
+ms
+# Same key and duration, three velocities.
+0 on 60 32
+360 off 60
+1000 on 60 76
+1360 off 60
+2000 on 60 116
+2360 off 60
+# Overlap two strikes on one key. The first release belongs to the old one.
+3300 on 64 66
+3480 on 64 102
+3510 off 64
+3980 off 64
+# Compare the same voicing with and without sustain.
+5000 on 48 78
+5030 on 55 70
+5060 on 62 74
+5090 on 67 86
+5350 off 48
+5350 off 55
+5350 off 62
+5350 off 67
+6500 sustain 127
+6500 on 48 78
+6530 on 55 70
+6560 on 62 74
+6590 on 67 86
+6850 off 48
+6850 off 55
+6850 off 62
+6850 off 67
+8200 sustain 0

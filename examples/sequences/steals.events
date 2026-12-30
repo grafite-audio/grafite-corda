@@ -1,0 +1,20 @@
+ms
+# Use four slots. Replace a releasing, sustained and then held voice.
+0 on 48 70
+100 on 55 73
+200 on 60 79
+300 on 64 84
+400 off 55
+430 on 67 90
+500 sustain 127
+520 off 60
+600 on 69 96
+750 on 72 105
+830 on 48 80
+860 off 48
+1150 off 48
+1150 off 64
+1150 off 67
+1150 off 69
+1150 off 72
+1950 sustain 0

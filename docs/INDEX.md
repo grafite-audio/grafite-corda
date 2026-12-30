@@ -2,6 +2,9 @@
 
 Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
 
+- [Implemented features and planned work](ROADMAP.md)
+- [GRAFITE integration review](INTEGRATION.md)
+
 ## Lab
 
 - [Running the lab](../corda_lab/README.md)
@@ -22,3 +25,4 @@ Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS
 - [C3 native rendered voice and WAV audition](C3.md)
 - [C4 native dynamic excitation and shared soundboard](C4.md)
 - [C5 polyphonic playback, cache and benchmark](C5.md)
+- [C6 polyphonic listening sequences and level measurements](C6.md)

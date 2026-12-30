@@ -6,22 +6,28 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [C5](C5.md), [C4](C4.md), [C3](C3.md), [C2](C2.md), [C1d](C1d.md),
-   the [playback contract](PREVIEW.md) and
-   [GBK 1](../corda_lab/docs/FORMATS.md).
+   [ROADMAP](ROADMAP.md), [C6](C6.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
-   Set PYTHON to an interpreter containing NumPy. See C2 for dependencies.
-3. For listening, export a string_impulse bank in the lab and use the
-   [C4 audition commands](C4.md) with two velocities at the same key.
-   Keep the lab launch default at engine 2 pending listening and MIDI.
-4. Reproduce C5 timings with `python3 -B audit/benchmark_polyphony.py`
-   after the Release build. Use the same interpreter as the offline suite.
-5. Proposed C6 scope is a standalone polyphonic audition and integration
-   review. Test repeated keys, steals, release and sustain with scheduled
-   events, measure output headroom and verify the host event contract
-   before adding a GRAFITE adapter. Review key identity, pitch bend,
-   device rate, master protection, bank replacement and callback timing.
-   The current daemon and instrument registry remain unchanged.
+   Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
+3. Run `python3 -B audit/audition.py` for four listening files and levels.json.
+   Use --full for the three-rate headroom sweep or --step 1 to sample
+   every key. Keep all generated banks and audio under develop/output/.
+4. Proposed C7 starts in grafite-corda with an optional offline adapter
+   against a pinned GRAFITE checkout. Recheck both develop revisions.
+   Preserve raw key identity, MIDI channel and event offsets. Test CC120,
+   CC121 and CC123 separately, handle unsupported bend explicitly, verify
+   master headroom and compare stereo blocks before daemon integration.
+
+## C6 acceptance
+
+| Item | Evidence |
+|---|---|
+| Baseline | Corda develop f575a0a. Inspected GRAFITE develop 6ccb30d. No GRAFITE changes. C5 host confirmation not separately recorded |
+| Implementation | Native corda_sequence, FIFO release tracking, three schedules, repeatable audition script, two-pass WAV attenuation and integration review |
+| Regression | Full C0–C1d offline gate passed. Five native CTest targets passed in Release and Debug with AddressSanitizer and UndefinedBehaviorSanitizer on macOS arm64 |
+| Sweep | 54 WAVs across two engines, three presets, three rates and three schedules. All 18 touch cases had ordered attacks. All steal cases reported four replacements |
+| Headroom | Over unity before gain in 12/27 engine 2 renders and 3/27 engine 3 renders. Worst raw peaks +20.46 and +5.46 dBFS. All sequence WAVs at or below −3 dBFS within PCM quantization |
+| Listening | Reviewed downmixed 48 kHz source previews for Grand Piano and Guitar. Additional step 1 run passed. Stereo hardware, real-time callbacks, physical MIDI, hosted CI and other platforms remain unverified |
 
 ## C5 acceptance
 

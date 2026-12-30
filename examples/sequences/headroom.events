@@ -1,0 +1,36 @@
+ms
+# Low-register stress probe. Start with low monitor gain.
+0 sustain 127
+0 on 21 127
+0 on 22 127
+0 on 23 127
+0 on 24 127
+0 on 25 127
+0 on 26 127
+0 on 27 127
+0 on 28 127
+0 on 29 127
+0 on 30 127
+0 on 31 127
+0 on 32 127
+0 on 33 127
+0 on 34 127
+0 on 35 127
+0 on 36 127
+600 off 21
+600 off 22
+600 off 23
+600 off 24
+600 off 25
+600 off 26
+600 off 27
+600 off 28
+600 off 29
+600 off 30
+600 off 31
+600 off 32
+600 off 33
+600 off 34
+600 off 35
+600 off 36
+1150 sustain 0

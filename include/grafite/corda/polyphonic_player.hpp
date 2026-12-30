@@ -61,6 +61,8 @@ private:
     ModalBoard board_;
     std::vector<PreparedStrike> cache_;
     std::array<std::size_t, 88> keys_{};  // One-based first strike per key
+    // Older occurrences can outlive a steal, retrigger or natural end.
+    std::array<std::uint16_t, 88> pending_{};
     std::vector<Slot> slots_;
     std::size_t cache_bytes_{}, fade_frames_{};
     std::uint64_t age_{}, steals_{};

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <utility>
 
 namespace grafite::corda {
@@ -97,6 +98,11 @@ bool PolyphonicPlayer::note_on(int note, int velocity) noexcept
     if (!strike) {
         return false;
     }
+    auto& count = pending_[note - 21];
+    if (count == std::numeric_limits<std::uint16_t>::max()) {
+        return false;
+    }
+    ++count;
     // Same key first, then free, releasing, sustained and held. Break
     // ties by age so equal input sequences always produce the same result.
     auto rank = [note](const Slot& s) {
@@ -125,6 +131,18 @@ bool PolyphonicPlayer::note_on(int note, int velocity) noexcept
 
 void PolyphonicPlayer::note_off(int note) noexcept
 {
+    if (note < 21 || note > 108) {
+        return;
+    }
+    // Consume releases in FIFO order. Only the newest attack can still
+    // own a primary slot, so older releases must not damp that attack.
+    auto& count = pending_[note - 21];
+    if (!count) {
+        return;
+    }
+    if (--count != 0) {
+        return;
+    }
     for (auto& s : slots_) {
         if (s.voice.active() && s.note == note && s.state == State::held) {
             s.state = pedal_ || note >= bank_.excitation().undamped_from
@@ -150,6 +168,7 @@ void PolyphonicPlayer::reset() noexcept
     for (auto& s : slots_) {
         s = {};
     }
+    pending_.fill(0);
     board_.reset();
     pedal_ = false;
     age_ = steals_ = 0;

@@ -9,7 +9,8 @@ The native engine plays [rendered stereo regions](docs/C3.md) and
 The [polyphonic player](docs/C5.md) adds sample-offset events, sustain,
 damping and bounded voice allocation for impulse banks. Use corda_render
 to audition either bank type as a single note in a WAV file.
-Daemon integration is planned.
+The [sequence renderer](docs/C6.md) creates polyphonic WAVs and measures
+unscaled peaks. Daemon integration is planned.
 
 ## Quick start
 
@@ -22,6 +23,18 @@ python3 corda_lab/corda_app.py --engine 3
 Engine 3 is the numerical reference for the C++ port. The default
 remains engine 2 for comparison. Reduce monitor volume before switching
 back to engine 2, which has 15 dB less attenuation.
+
+## Hear native polyphony
+
+With the [native prerequisites](docs/C2.md) installed, run
+
+```sh
+./audit/check_native.sh &&
+python3 -B audit/audition.py
+```
+
+The script generates piano and guitar WAVs in a new directory under
+develop/output/. No pre-existing bank or MIDI keyboard is required.
 
 ## Verification
 
@@ -41,6 +54,7 @@ For the optional 88-key offline benchmark, run
 
 ## Documentation
 
+- [Available features and roadmap](docs/ROADMAP.md)
 - [Current checkpoint and restart instructions](docs/STATUS.md)
 - [Lab guide](corda_lab/README.md) and [documentation index](docs/INDEX.md)
 - [Native comparison fixtures](docs/C1d.md) and [GBK 1](corda_lab/docs/FORMATS.md)

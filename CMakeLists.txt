@@ -17,6 +17,8 @@ target_link_libraries(grafite_corda PRIVATE simdjson::simdjson OpenSSL::Crypto)
 if(PROJECT_IS_TOP_LEVEL)
     add_executable(corda_render apps/corda_render.cpp)
     target_link_libraries(corda_render PRIVATE grafite::corda)
+    add_executable(corda_sequence apps/corda_sequence.cpp)
+    target_link_libraries(corda_sequence PRIVATE grafite::corda)
     add_executable(benchmark_polyphony audit/benchmark_polyphony.cpp)
     target_link_libraries(benchmark_polyphony PRIVATE grafite::corda)
     include(CTest)
@@ -30,6 +32,10 @@ if(PROJECT_IS_TOP_LEVEL)
                         "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_${test_name}.py"
                         "$<TARGET_FILE:test_${test_name}>")
         endforeach()
+        add_test(NAME sequence
+            COMMAND "${Python3_EXECUTABLE}" -B
+                    "${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sequence.py"
+                    "$<TARGET_FILE:corda_sequence>")
         set_tests_properties(rendered_voice impulse_voice PROPERTIES
             ENVIRONMENT "CORDA_RENDER=$<TARGET_FILE:corda_render>")
     endif()
