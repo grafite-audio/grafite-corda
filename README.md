@@ -3,10 +3,11 @@
 Corda models struck and plucked strings, including detuned unisons,
 a compliant bridge and stereo soundboard radiation. The standalone
 Python lab lets you edit instruments, play them and export GBK banks.
-The [C++20 reader](docs/C2.md) loads banks offline. The
-[native voice](docs/C3.md) plays rendered stereo regions and the
-corda_render tool exports a single note to WAV. Daemon integration
-is planned.
+The [C++20 reader](docs/C2.md) loads both bank types offline.
+The native engine plays [rendered stereo regions](docs/C3.md) and
+[dynamic string impulses](docs/C4.md) with a shared soundboard.
+Use corda_render to audition either as a single note in a WAV file.
+Daemon integration is planned.
 
 ## Quick start
 

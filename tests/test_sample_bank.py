@@ -161,6 +161,7 @@ class SampleBankTests(unittest.TestCase):
             ('regions.0.velocities', [1, 126]), ('regions.0.root_note', 21),
             ('regions.1.sha256', '0' * 64), ('body.type', 'unknown'),
             ('body.modes.0.a2', 1), ('body.modes.0.a1', -2),
+            ('body.modes.0.g', 1e300),
             ('body.modes.0.q', 0), ('body.modes.0.gain', [0]),
         ]:
             with self.subTest(field=path, value=value):

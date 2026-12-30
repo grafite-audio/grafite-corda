@@ -72,6 +72,47 @@ double number(Json value)
     return result;
 }
 
+ExcitationSettings read_excitation(Json params)
+{
+    ExcitationSettings settings;
+    // Legacy aliases are accepted only at the configuration boundary.
+    const auto object = params.get_object().value();
+    auto field = [&](View name, View legacy, auto assign) {
+        bool found = false;
+        for (auto item : object) {
+            if (item.key == name || item.key == legacy) {
+                require(!found, "Duplicate excitation parameter");
+                found = true;
+                assign(item.value);
+            }
+        }
+    };
+    field("excitation_type", "ecc_tipo", [&](Json value) {
+        const View type = value.get_string().value();
+        if (type == "hammer" || type == "martelletto") {
+            settings.type = ExcitationType::hammer;
+        } else if (type == "pick" || type == "plettro") {
+            settings.type = ExcitationType::pick;
+        } else {
+            require(type == "impulse" || type == "impulso", "Invalid excitation");
+            settings.type = ExcitationType::impulse;
+        }
+    });
+    auto read = [&](View key, View legacy, double& target, double lo, double hi) {
+        field(key, legacy, [&](Json item) {
+            target = number(item);
+            require(target >= lo && target <= hi, "Invalid excitation setting");
+        });
+    };
+    read("bass_contact", "contatto_bassi", settings.bass_contact, 0.2, 12);
+    read("treble_contact", "contatto_acuti", settings.treble_contact, 0.05, 4);
+    read("shape", "forma", settings.shape, 0.5, 4);
+    read("dynamics", "dinamica", settings.dynamics, 1, 4);
+    read("cutoff", "taglio", settings.cutoff, 200, 20000);
+    read("a4", "la4", settings.a4, 400, 480);
+    return settings;
+}
+
 int integer(Json value, int lower, int upper)
 {
     const auto result = value.get_int64().value();
@@ -105,6 +146,9 @@ std::vector<BoardMode> read_modes(Json body, int rate)
         require(m.frequency > 0 && m.frequency < rate / 2 && m.q > 0 &&
                 m.g > 0 && std::abs(m.a2) < 1 &&
                 std::abs(m.a1) < 1 + m.a2, "Invalid or unstable board mode");
+        constexpr double limit = std::numeric_limits<float>::max();
+        require(m.g <= limit && std::abs(m.gain[0]) <= limit &&
+                std::abs(m.gain[1]) <= limit, "Excessive board gain");
         result.push_back(m);
     }
     return result;
@@ -202,6 +246,7 @@ try {
     require(impulse || content == "final_audio", "Unknown GBK content");
     if (impulse) {
         bank.content_ = BankContent::string_impulse;
+        bank.excitation_ = read_excitation(config["parameters"]);
         bank.modes_ = read_modes(doc["body"], sample_rate);
     }
 

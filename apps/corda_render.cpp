@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LGPL-2.1-only
 
 #include <grafite/corda/rendered_voice.hpp>
+#include <grafite/corda/impulse_voice.hpp>
 
 #include <algorithm>
 #include <array>
@@ -13,6 +14,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 
 namespace {
 
@@ -51,23 +53,11 @@ void header(std::FILE* file, int rate, std::uint32_t bytes)
     put(file, bytes, 4);
 }
 
-}  // namespace
-
-int main(int argc, char** argv)
-try {
-    using namespace grafite::corda;
-    if (argc != 6) {
-        std::cerr << "Usage: corda_render BANK RATE NOTE VELOCITY OUTPUT.wav\n";
-        return 2;
-    }
-    const int rate = integer(argv[2]);
-    const RenderedBank bank(SampleBank::load(argv[1], rate));
-    RenderedVoice voice;
-    if (!voice.start(bank, integer(argv[3]), integer(argv[4]))) {
-        throw std::invalid_argument("No matching note or velocity");
-    }
+template<class Render>
+void write_wav(const char* path, int rate, Render render)
+{
     using File = std::unique_ptr<std::FILE, decltype(&std::fclose)>;
-    File out(std::fopen(argv[5], "wbx"), &std::fclose);
+    File out(std::fopen(path, "wbx"), &std::fclose);
     if (!out) {
         throw std::runtime_error("Cannot create output. Choose a new writable path");
     }
@@ -76,8 +66,7 @@ try {
         std::array<float, 512> left{}, right{};
         std::uint32_t bytes = 0;
         std::size_t clipped = 0;
-        while (voice.active()) {
-            const auto count = voice.render(left, right);
+        while (const auto count = render(left, right)) {
             if (count > (std::numeric_limits<std::uint32_t>::max() - 36 - bytes) / 4) {
                 throw std::runtime_error("Output exceeds RIFF size limit");
             }
@@ -100,8 +89,48 @@ try {
         std::cout << bytes / 4 << " frames, " << clipped << " clipped samples\n";
     } catch (...) {
         out.reset();
-        std::remove(argv[5]);
+        std::remove(path);
         throw;
+    }
+}
+
+}  // namespace
+
+int main(int argc, char** argv)
+try {
+    using namespace grafite::corda;
+    if (argc != 6) {
+        std::cerr << "Usage: corda_render BANK RATE NOTE VELOCITY OUTPUT.wav\n";
+        return 2;
+    }
+    const int rate = integer(argv[2]);
+    auto source = SampleBank::load(argv[1], rate);
+    const int note = integer(argv[3]);
+    const int velocity = integer(argv[4]);
+    if (source.content() == BankContent::final_audio) {
+        const RenderedBank bank(std::move(source));
+        RenderedVoice voice;
+        if (!voice.start(bank, note, velocity)) {
+            throw std::invalid_argument("No matching note or velocity");
+        }
+        write_wav(argv[5], rate, [&](auto& left, auto& right) {
+            return voice.render(left, right);
+        });
+    } else {
+        const PreparedStrike strike(source, note, velocity);
+        ModalBoard board(source);
+        ImpulseVoice voice;
+        voice.start(strike);
+        write_wav(argv[5], rate, [&](auto& left, auto& right) {
+            if (!voice.active()) {
+                return board.drain(left, right);
+            }
+            std::array<double, 512> mix{};
+            const auto n = voice.add(mix);
+            board.process(std::span(mix).first(n), std::span(left).first(n),
+                          std::span(right).first(n));
+            return n;
+        });
     }
     return 0;
 } catch (const std::exception& e) {

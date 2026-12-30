@@ -6,20 +6,33 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [C3](C3.md), [C2](C2.md), [C1d](C1d.md), the [playback contract](PREVIEW.md) and
+   [C4](C4.md), [C3](C3.md), [C2](C2.md), [C1d](C1d.md),
+   the [playback contract](PREVIEW.md) and
    [GBK 1](../corda_lab/docs/FORMATS.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See C2 for dependencies.
-3. For listening, export a final_audio bank and use the [C3 audition
-   command](C3.md). Keep engine 2 as the lab default until listening
-   and MIDI checks support a change.
-4. Proposed C4 scope is native string_impulse playback. Retain and
-   validate engine-specific excitation settings from the GBK configuration,
-   including legacy aliases. Generate matched excitation kernels, apply
-   bridge gain once, then add stereo board radiation or rigid bypass.
-   Compare the three stages against [C1d](C1d.md) at all three rates.
-   Account for the finite Python board response and independent board
-   tail lifetime. Keep GRAFITE integration separate until parity is measured.
+3. For listening, export a string_impulse bank in the lab and use the
+   [C4 audition commands](C4.md) with two velocities at the same key.
+   Keep the lab launch default at engine 2 pending listening and MIDI.
+4. Proposed C5 scope is bounded polyphonic playback in grafite-corda.
+   First measure strike preparation time, peak memory and block costs
+   for hammer and pick, especially at 96 kHz. Choose a bounded preparation
+   and caching policy before accepting live note-on events. Exercise
+   simultaneous voices sharing a board, key release, sustain, retriggers,
+   stealing and natural completion. Keep bank loading, strike construction
+   and destruction off the audio thread. No daemon changes yet.
+
+## C4 acceptance
+
+| Item | Evidence |
+|---|---|
+| Baseline | Corda develop a98b1e3. User confirmed local C3 native checks and git diff --check |
+| Scope | Native impulse excitation, additive bridge voices, shared modal radiation, independent tail, rigid bypass and WAV audition. GRAFITE unchanged |
+| Native | All three CTest targets passed on macOS arm64 in Release and Debug with AddressSanitizer and UndefinedBehaviorSanitizer |
+| Offline | Full C0–C1d regression passed including 13 in-memory suite cases. Socket rerun had seven passes and six sandbox bind denials. Lab code unchanged |
+| C1d | All eight bridge and excitation float32 references matched exactly at 44.1, 48 and 96 kHz. Relative L2 error for double-precision bridge convolution at most −273.23 dB |
+| Stereo | Relative L2 error on the common prefix ranged from −94.87 to −85.45 dB. The native recurrence continues beyond Python's cropped render. Analytic one-mode tail and WAV tests passed |
+| Outstanding | Live preparation policy, performance, polyphonic scheduling, listening, hardware MIDI, hosted CI and other platforms |
 
 ## C3 acceptance
 

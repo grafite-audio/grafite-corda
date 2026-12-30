@@ -20,3 +20,4 @@ Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS
 - [C1d reference selection](C1d.md) and [fixtures](../audit/reference.json)
 - [C2 native GBK reader and verification](C2.md)
 - [C3 native rendered voice and WAV audition](C3.md)
+- [C4 native dynamic excitation and shared soundboard](C4.md)
