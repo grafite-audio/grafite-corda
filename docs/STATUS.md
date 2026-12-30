@@ -6,7 +6,7 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [C4](C4.md), [C3](C3.md), [C2](C2.md), [C1d](C1d.md),
+   [C5](C5.md), [C4](C4.md), [C3](C3.md), [C2](C2.md), [C1d](C1d.md),
    the [playback contract](PREVIEW.md) and
    [GBK 1](../corda_lab/docs/FORMATS.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
@@ -14,13 +14,25 @@ Work on develop. Keep main unchanged until explicit consolidation.
 3. For listening, export a string_impulse bank in the lab and use the
    [C4 audition commands](C4.md) with two velocities at the same key.
    Keep the lab launch default at engine 2 pending listening and MIDI.
-4. Proposed C5 scope is bounded polyphonic playback in grafite-corda.
-   First measure strike preparation time, peak memory and block costs
-   for hammer and pick, especially at 96 kHz. Choose a bounded preparation
-   and caching policy before accepting live note-on events. Exercise
-   simultaneous voices sharing a board, key release, sustain, retriggers,
-   stealing and natural completion. Keep bank loading, strike construction
-   and destruction off the audio thread. No daemon changes yet.
+4. Reproduce C5 timings with `python3 -B audit/benchmark_polyphony.py`
+   after the Release build. Use the same interpreter as the offline suite.
+5. Proposed C6 scope is a standalone polyphonic audition and integration
+   review. Test repeated keys, steals, release and sustain with scheduled
+   events, measure output headroom and verify the host event contract
+   before adding a GRAFITE adapter. Review key identity, pitch bend,
+   device rate, master protection, bank replacement and callback timing.
+   The current daemon and instrument registry remain unchanged.
+
+## C5 acceptance
+
+| Item | Evidence |
+|---|---|
+| Baseline | Corda develop e9f07d7. User confirmed local C4 native tests and git diff --check |
+| Scope | Polyphonic string_impulse player, default 16 voices, exact 127-velocity preparation, one shared board, sample-offset events and CC64. No GRAFITE changes |
+| Regression | Full C0–C1d offline suite passed. All four native targets passed in Release and Debug with AddressSanitizer and UndefinedBehaviorSanitizer |
+| Parity | Two-note relative L2 errors −90.97 dB for modal hammer and −142.62 dB for shifted rigid pick. Exact block split agreement. No ordinary C++ allocations or frees detected in tested processing |
+| Benchmark | 88 keys, 48 and 96 kHz, 128 frames, 1/8/16 voices plus 16-key retriggers. Maximum 153.25 µs, zero over-budget blocks in 16,384. Peak process RSS 198.6 MiB. See [C5](C5.md) |
+| Pending | Listening, live MIDI, callback performance, hosted CI and other platforms. HTTP lab unchanged. Real socket tests last confirmed by user at C2 |
 
 ## C4 acceptance
 

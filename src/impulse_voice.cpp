@@ -82,18 +82,30 @@ std::vector<double> low_pass(std::span<const double> input, double sigma)
 }  // namespace
 
 PreparedStrike::PreparedStrike(const SampleBank& bank, int note, int velocity)
+    : PreparedStrike(bank, note, velocity, nullptr,
+                     std::numeric_limits<std::size_t>::max())
+{
+}
+
+PreparedStrike::PreparedStrike(const SampleBank& bank, int note, int velocity,
+                               const PreparedStrike* previous, std::size_t budget)
     : region_(bank.region(note, velocity))
 {
     if (!region_ || bank.content() != BankContent::string_impulse) {
         throw BankFormatError("Expected a matching string_impulse region");
     }
     const int interval = note - region_->root_note;
-    if (interval != 0) {
+    if (previous && previous->region_ == region_) {
+        shared_ = previous->bridge();
+    } else if (interval != 0) {
         const auto raw = region_->channel(0);
         const auto step = detail::ratio(interval);
         const double count = std::ceil(raw.size() / step);
         if (count > 32 * bank.sample_rate()) {
             throw BankFormatError("Transposed bridge exceeds 32 seconds");
+        }
+        if (count > budget / sizeof(float)) {
+            throw BankFormatError("Insufficient bridge cache budget");
         }
         const auto filter = detail::prepare_filter(interval);
         shifted_.resize(static_cast<std::size_t>(count));
@@ -114,6 +126,7 @@ PreparedStrike::PreparedStrike(const SampleBank& bank, int note, int velocity)
         kernel_ = low_pass(kernel_, std::sqrt(2.0) / (2 * pi * cutoff) *
                                     bank.sample_rate());
     }
+    kernel_frames_ = kernel_.size();
     for (double& value : kernel_) {
         value *= 0.3 + 0.7 * force;
     }
@@ -149,19 +162,36 @@ std::size_t ImpulseVoice::add(std::span<double> mix) noexcept
     }
     const auto input = strike_->bridge();
     const auto count = std::min(mix.size(), strike_->frames() - frame_);
-    for (std::size_t i = 0; i < count; ++i, ++frame_) {
-        double value = previous_ * strike_->feedback_;
+    // Accumulate contiguous sample ranges for each tap, preserving tap
+    // order at every output frame. Only the pick recurrence is serial.
+    constexpr std::size_t chunk = 256;
+    for (std::size_t pos = 0; pos < count; pos += chunk) {
+        const auto n = std::min(chunk, count - pos);
+        std::array<double, chunk> values{};
         for (const auto& tap : strike_->taps_) {
-            if (tap.delay > frame_) {
+            if (tap.delay >= frame_ + n) {
                 break;
             }
-            const auto j = frame_ - tap.delay;
-            if (j < input.size()) {
-                value += input[j] * tap.weight;
+            const auto begin = tap.delay > frame_ ? tap.delay - frame_ : 0;
+            const auto source = frame_ + begin - tap.delay;
+            if (source >= input.size()) {
+                continue;
+            }
+            const auto length = std::min(n - begin, input.size() - source);
+            for (std::size_t j = 0; j < length; ++j) {
+                values[begin + j] += input[source + j] * tap.weight;
             }
         }
-        previous_ = value;
-        mix[i] += value * strike_->region_->gain;
+        if (strike_->feedback_) {
+            for (std::size_t j = 0; j < n; ++j) {
+                previous_ = values[j] + strike_->feedback_ * previous_;
+                values[j] = previous_;
+            }
+        }
+        for (std::size_t j = 0; j < n; ++j) {
+            mix[pos + j] += values[j] * strike_->region_->gain;
+        }
+        frame_ += n;
     }
     if (frame_ == strike_->frames()) {
         stop();

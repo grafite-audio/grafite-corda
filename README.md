@@ -6,7 +6,9 @@ Python lab lets you edit instruments, play them and export GBK banks.
 The [C++20 reader](docs/C2.md) loads both bank types offline.
 The native engine plays [rendered stereo regions](docs/C3.md) and
 [dynamic string impulses](docs/C4.md) with a shared soundboard.
-Use corda_render to audition either as a single note in a WAV file.
+The [polyphonic player](docs/C5.md) adds sample-offset events, sustain,
+damping and bounded voice allocation for impulse banks. Use corda_render
+to audition either bank type as a single note in a WAV file.
 Daemon integration is planned.
 
 ## Quick start
@@ -33,6 +35,9 @@ and CORDA_JOBS to control worker count. The second command needs loopback.
 
 Run `./audit/check_native.sh` for the C++ reader and renderer with CMake, simdjson
 and OpenSSL Crypto installed. See [build instructions](docs/C2.md).
+
+For the optional 88-key offline benchmark, run
+`python3 -B audit/benchmark_polyphony.py` after the native tests.
 
 ## Documentation
 

@@ -152,7 +152,9 @@ class ImpulseVoiceTests(unittest.TestCase):
         for field, value in [('shape', 0), ('cutoff', True),
                              ('excitation_type', 'unknown'), ('a4', 100),
                              ('dynamics', 5), ('bass_contact', -1),
-                             ('treble_contact', 12), ('la4', 440)]:
+                             ('treble_contact', 12), ('la4', 440),
+                             ('release', 0), ('undamped_from', 70.5),
+                             ('rilascio', 0.3)]:
             doc['configuration']['parameters'] = dict(p, **{field: value})
             self.rewrite(doc)
             self.render(60, 127, reject=True)

@@ -110,6 +110,13 @@ ExcitationSettings read_excitation(Json params)
     read("dynamics", "dinamica", settings.dynamics, 1, 4);
     read("cutoff", "taglio", settings.cutoff, 200, 20000);
     read("a4", "la4", settings.a4, 400, 480);
+    read("release", "rilascio", settings.release, 0.03, 5);
+    field("undamped_from", "senza_smorzatore", [&](Json item) {
+        const double key = number(item);
+        require(key >= 60 && key <= 109 && key == std::floor(key),
+                "Invalid undamped key");
+        settings.undamped_from = static_cast<int>(key);
+    });
     return settings;
 }
 

@@ -26,6 +26,8 @@ struct ExcitationSettings {
     ExcitationType type{ExcitationType::hammer};
     double bass_contact{3.0}, treble_contact{0.3};  // Milliseconds
     double shape{1.2}, dynamics{1.5}, cutoff{20000}, a4{440};
+    double release{0.35};  // Seconds to attenuate 60 dB
+    int undamped_from{90};
 };
 
 struct BoardMode {

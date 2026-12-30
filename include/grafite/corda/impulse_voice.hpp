@@ -18,15 +18,23 @@ public:
     }
     [[nodiscard]] std::span<const float> bridge() const noexcept
     {
+        if (!shared_.empty()) {
+            return shared_;
+        }
         return shifted_.empty() ? region_->channel(0) : std::span(shifted_);
     }
     [[nodiscard]] std::size_t frames() const noexcept
     {
-        return bridge().size() + kernel_.size() - 1;
+        return bridge().size() + kernel_frames_ - 1;
     }
 
 private:
     friend class ImpulseVoice;
+    friend class PolyphonicPlayer;
+    PreparedStrike(const SampleBank& bank, int note, int velocity,
+                   const PreparedStrike* previous, std::size_t budget);
+    std::span<const float> shared_;
+    std::size_t kernel_frames_{};
     struct Tap {
         std::size_t delay;
         double weight;
