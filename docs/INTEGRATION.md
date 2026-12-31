@@ -3,8 +3,9 @@
 Reviewed 2026-12-30 against [grafite develop at 6ccb30d](https://github.com/grafite-audio/grafite/tree/6ccb30d0bc4e850509d8f7215f1e183e953658a4).
 [C10](C10.md) implements the optional offline node against that revision.
 [C11](C11.md) implements explicit provider registration, bank identity and
-offline session replacement. The original design follows. Device
-qualification and daemon integration remain pending.
+offline session replacement. [C12](C12.md) adds opt-in daemon registration,
+native ingress recovery and HTTP stereo capture against the updated
+[C10 pin](C10.md). Device tests remain pending. The original design follows.
 
 ## Proposed boundary
 

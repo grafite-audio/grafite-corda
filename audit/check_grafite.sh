@@ -2,7 +2,7 @@
 # Check the adapter against a local checkout without changing the host.
 set -eu
 host=${1:-../grafite}
-pin=6ccb30d0bc4e850509d8f7215f1e183e953658a4
+pin=1d4f0fc77eeda4c6cc52bc978bf118607470afd3
 host=$(cd "$host" && pwd)
 if [ "$(git -C "$host" rev-parse HEAD)" != "$pin" ]; then
     echo "Expected GRAFITE $pin. See docs/C10.md." >&2

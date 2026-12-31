@@ -6,16 +6,38 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C11](C11.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C12](C12.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
-3. Run ./audit/check_grafite.sh with the pinned checkout described in
-   [C10](C10.md). Keep generated files under develop/output/.
-4. Recheck both develop revisions before C12. Inspect the daemon's
-   module catalog and session startup path. Make Corda opt-in, bind
-   trusted banks before building and handle MIDI ingress failures.
-   Listening is paused. Ask for an interface test once the browser
-   can drive the instrument through the daemon.
+3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
+   described in [C10](C10.md). Keep generated files under develop/output/.
+4. C13 starts with the local browser bridge. Inspect the lab server and
+   GRAFITE Python client, then exercise authenticated discovery, queue
+   ownership, note release and disconnect handling on null audio.
+   Request an interface trial when the browser drives the daemon.
+   Keep the current sound and default gain until device qualification.
+
+## C12 acceptance
+
+- Baseline Corda b9752a6, GRAFITE 6ccb30d. The integrated host is
+  [1d4f0fc](https://github.com/grafite-audio/grafite/commit/1d4f0fc77eeda4c6cc52bc978bf118607470afd3).
+  See [C12](C12.md) for the opt-in build, recovery scope and device trial.
+- Offline suite, 14 lab tests including loopback, five standalone native
+  tests, seven tests with the host and the authenticated daemon test
+  passed on macOS. Invalid bindings, save collisions including a symlink,
+  MIDI admission, queue saturation, cancellation, panic, stereo timing and
+  relocated bank validation were exercised. See host STATUS for its gates.
+- Additional 48 kHz null capture with the local 88-key Warm Grand Damped
+  Board bank and 16 voices at gain 0.05. C4 velocity 86 first produced
+  nonzero output one sample after the scheduled frame. At velocity 127
+  the first 16000 frames peaked at -49.1 dBFS for C4, -32.7 for six
+  keys and -31.9 for sixteen. Chords used the first 6 or all 16 of
+  MIDI 36, 43, 48, 52, 55, 60, 64, 67, 72, 76, 79, 84, 88, 91, 96, 100.
+  CC120 separated strikes by 6000 silent frames. No late or dropped
+  events, nonfinite output or clipping. This is a limited level probe,
+  not a maximum bound or a device latency measurement.
+- Native device output, Axiom 49, browser playback and hosted CI remain
+  unverified. No new listening comparison or acoustic changes.
 
 ## C11 acceptance
 

@@ -3,6 +3,7 @@
 Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
 
 - [Implemented features and planned work](ROADMAP.md)
+- [C12 daemon integration and keyboard trial](C12.md)
 - [C11 offline instrument sessions](C11.md)
 - [C10 offline GRAFITE node](C10.md)
 - [C9 piano resonance and channel controls](C9.md)

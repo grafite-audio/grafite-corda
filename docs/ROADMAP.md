@@ -19,13 +19,14 @@ moves between planned, implemented and verified states.
 | [C9 resonance and controls](C9.md) | Six piano variants and separate native CC120, CC121 and CC123 actions | Instrument-level events. No live host connection |
 | [C10 GRAFITE node](C10.md) | Optional compiled graph, MIDI translation, gain ramp and offline stereo parity | No registry, daemon or browser connection. Bend counted but ignored |
 | [C11 instrument sessions](C11.md) | Explicit provider, portable bank IDs, session creation, validation and stopped replacement | External GBK required. No daemon registration |
+| [C12 daemon](C12.md) | Explicit GBK binding, native MIDI recovery, HTTP v2 and stereo capture | Opt-in build. Physical devices and browser connection pending |
 
 ## Proposed next work
 
-- **Daemon integration.** Inspect the application's catalog and session
-  startup path. Design opt-in bank binding and MIDI queue failure recovery.
-  Preserve the previous graph on failed setup and keep the default
-  GRAFITE build independent. See the [integration review](INTEGRATION.md).
+- **C13 browser control.** Connect the local lab to a prepared daemon
+  session through the existing v2 API. Keep the token server-side.
+  Verify ownership, cancellation, panic and disconnect recovery before
+  asking for an interface trial. Preserve standalone preview.
 - **Host and device qualification.** Verify stopped bank replacement in the host,
   session persistence, routing and performance tests on real hardware.
   Preserve the independent lab and standalone library.
@@ -33,5 +34,5 @@ moves between planned, implemented and verified states.
   matched levels, test string spacing, review high-register brightness
   and release, and establish tuning and pitch-bend acceptance criteria.
 
-No daemon registration, live bank switching, pitch-bend implementation in
+No live bank switching, pitch-bend implementation in
 the native player or change of lab default is implied by these plans.
