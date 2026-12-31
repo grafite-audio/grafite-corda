@@ -20,13 +20,16 @@ moves between planned, implemented and verified states.
 | [C10 GRAFITE node](C10.md) | Optional compiled graph, MIDI translation, gain ramp and offline stereo parity | No registry, daemon or browser connection. Bend counted but ignored |
 | [C11 instrument sessions](C11.md) | Explicit provider, portable bank IDs, session creation, validation and stopped replacement | External GBK required. No daemon registration |
 | [C12 daemon](C12.md) | Explicit GBK binding, native MIDI recovery, HTTP v2 and stereo capture | Opt-in build. Direct native hardware trial pending |
-| [C13 performance](C13.md) | Browser keyboard, Web MIDI forwarding, dedicated daemon, single tab and disconnect recovery | Prepared 48 kHz impulse banks. Device qualification pending |
+| [C13 performance](C13.md) | Browser keyboard, Web MIDI forwarding, dedicated daemon, single tab and disconnect recovery | Prepared 48 kHz impulse banks. Mac and external MIDI playback confirmed |
+| [C14 volume](C14.md) | Live stereo volume, Web MIDI CC7, smoothed gain and linked peak limiter | Digital levels verified. Speaker and controller feedback pending |
 
 ## Proposed next work
 
-- **C14 performance qualification.** Collect the CoreAudio keyboard and
-  Web MIDI trial, compare with direct native MIDI and quantify latency
-  and headroom before changing gain or the transport.
+- **Performance controls and device qualification.** Confirm the new
+  level on Mac speakers, assess peak reduction and compare Web MIDI
+  with direct native MIDI at matched levels. Measure latency. Consider
+  bank selection, an output meter and voicing controls with clear
+  distinctions between live changes and bank preparation.
 - **Host and device qualification.** Verify stopped bank replacement in the host,
   session persistence, routing and performance tests on real hardware.
   Preserve the independent lab and standalone library.

@@ -6,6 +6,8 @@
 #include <grafite/corda/sample_bank.hpp>
 #include <grafite/session/session_file.hpp>
 
+#include "peak_limiter.hpp"
+
 #include <map>
 
 namespace grafite::corda {
@@ -62,7 +64,10 @@ std::vector<std::string> register_provider(
     };
     catalog.register_provider({"corda", 1}, {{
         std::move(descriptor), std::move(factory),
-        {instrument_type, {1, 0}, {}, {"audio"}, {"midi"}, {}}}});
+        {instrument_type, {1, 0}, {}, {"audio"}, {"midi"}, {}}}, {
+        {"corda.peak_limiter", "Corda stereo peak limiter", {}},
+        [](const ModuleConfig&) { return std::make_unique<PeakLimiter>(); },
+        {"corda.peak_limiter", {1, 0}, {"audio"}, {"audio"}, {}, {}}}});
     return ids;
 }
 
@@ -90,6 +95,25 @@ session::SessionDefinition instrument_session(std::string bank_id, ProcessSpec s
     result.audio_outputs = {{{"main", "Stereo"}, {"instrument", "audio"}}};
     result.event_inputs = {{{"midi", "MIDI"}, {"instrument", "midi"},
                             spec.max_events_per_port}};
+    return result;
+}
+
+session::SessionDefinition performance_session(std::string bank_id, ProcessSpec spec)
+{
+    auto result = instrument_session(std::move(bank_id), spec, 0, 16, 1.0);
+    auto& graph = result.graphs.front();
+    graph.modules.push_back({{"volume", "Volume"}, "grafite.gain", {1, 0},
+        {{"channels", std::int64_t{2}}, {"initial_gain", 0.5},
+         {"smoothing_seconds", 0.010}}});
+    graph.modules.push_back({{"limiter", "Peak limiter"}, "corda.peak_limiter", {1, 0}, {}});
+    graph.audio_connections = {{{"player", "audio"}, {"volume", "audio"}},
+                               {{"volume", "audio"}, {"limiter", "audio"}}};
+    graph.audio_output_connections = {{{"limiter", "audio"}, "audio"}};
+    graph.event_inputs.push_back({"level", "Output level"});
+    graph.event_input_connections.push_back({"level", {"volume", "parameters"}});
+    graph.parameters.push_back({"level", {"volume", "parameters"}, "gain"});
+    result.event_inputs.push_back({{"level", "Output level"}, {"instrument", "level"},
+                                   spec.max_events_per_port});
     return result;
 }
 

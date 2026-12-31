@@ -96,6 +96,12 @@ midiMessage("test", [0xb1, 121, 0]);
 assert.deepEqual(calls, []);
 midiMessage("test", [0xb2, 121, 0]);
 assert.deepEqual(calls, [false, 0]);
+const player = {volume(db) { calls.push(db); }};
+""" + code[code.index('    midi.controller = (cc, value)'):
+           code.index('    startMidi();')] + """
+midiMessage("test", [0xb1, 7, 127]);
+for (const value of [0, 1, 64, 127]) midiMessage("test", [0xb2, 7, value]);
+assert.deepEqual(calls, [false, 0, -49, -48, -24, 0]);
 clearTimeout(midi.indicator);
 """
         subprocess.run(['node', '-e', js], check=True)

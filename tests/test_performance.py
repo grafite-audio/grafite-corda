@@ -92,6 +92,27 @@ class PerformanceTests(unittest.TestCase):
         state = self.bridge.client.panic_state('instrument', 'player')
         self.assertEqual(state.completed_id, 5)
 
+    def test_live_volume_and_reconnect(self):
+        session = self.send('connect')
+        self.assertAlmostEqual(session['gain'], 0.5)
+        owner = session['owner']
+        for seq, gain in enumerate((0, 1, 3.98), 1):
+            self.send('volume', owner=owner, sequence=seq, gain=gain)
+            deadline = time.monotonic() + 2
+            while True:
+                param = performance.volume_parameter(self.bridge.client)
+                if param.applied == gain or time.monotonic() >= deadline:
+                    break
+                time.sleep(0.01)
+            self.assertAlmostEqual(param.applied, gain, places=5)
+        self.send('disconnect', owner=owner)
+        new = self.send('connect')
+        self.assertAlmostEqual(new['gain'], 3.98, places=5)
+        for gain in (-1, 4.1, True, '1'):
+            self.send('volume', 400, owner=new['owner'], sequence=1, gain=gain)
+            new = self.send('connect')
+            self.assertAlmostEqual(new['gain'], 3.98, places=5)
+
     def test_native_or_read_only_queues_are_rejected(self):
         from dataclasses import replace
 
@@ -99,9 +120,10 @@ class PerformanceTests(unittest.TestCase):
         page = next(client.queues())
         for fields in (dict(native_indices=(0,)), dict(midi_writable=False),
                        dict(cancel_supported=False)):
-            queue = replace(page.items[0], **fields)
+            items = tuple(replace(q, **fields) if q.id == 'midi' else q
+                          for q in page.items)
             with patch.object(client, 'queues',
-                              return_value=[replace(page, items=(queue,))]):
+                              return_value=[replace(page, items=items)]):
                 with self.assertRaises(ValueError):
                     performance.check_session(client)
 

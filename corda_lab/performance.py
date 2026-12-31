@@ -21,19 +21,37 @@ def connect(process):
     raise RuntimeError('Could not discover the Corda daemon')
 
 
+def volume_parameter(client):
+    parameters = [p for page in client.parameters('instrument')
+                  for p in page.items]
+    if len(parameters) != 1:
+        raise ValueError('Expected a single volume parameter')
+    param = parameters[0]
+    if ((param.input, param.key) != ('level', 'gain') or not param.writable
+            or param.minimum != 0 or param.maximum != 4):
+        raise ValueError('Expected a writable performance gain')
+    return param
+
+
 def check_session(client):
-    queues = [q for page in client.queues() for q in page.items]
-    if client.session().id != 'corda' or len(queues) != 1:
-        raise ValueError('Expected a dedicated Corda session')
-    q = queues[0]
-    if ((q.id, q.graph, q.input) != ('midi', 'instrument', 'midi')
+    queues = {q.id: q for page in client.queues() for q in page.items}
+    if client.session().id != 'corda' or set(queues) != {'midi', 'level'}:
+        raise ValueError('Expected a dedicated Corda performance session')
+    q = queues['midi']
+    if ((q.graph, q.input) != ('instrument', 'midi')
             or q.native_indices or not q.midi_writable or q.parameter
             or not q.cancel_supported):
         raise ValueError('Corda needs a dedicated writable MIDI queue')
-    modules = [m for page in client.modules('instrument') for m in page.items]
-    if (len(modules) != 1 or modules[0].id != 'player'
-            or not modules[0].panic_supported):
-        raise ValueError('Expected a Corda player with emergency support')
+    level = queues['level']
+    if ((level.graph, level.input) != ('instrument', 'level')
+            or not level.parameter or level.midi):
+        raise ValueError('Expected a separate level queue')
+    modules = {m.id: m for page in client.modules('instrument')
+               for m in page.items}
+    if (set(modules) != {'player', 'volume', 'limiter'}
+            or not modules['player'].panic_supported):
+        raise ValueError('Expected a protected Corda player')
+    volume_parameter(client)
 
 
 def valid_message(data):
@@ -129,13 +147,14 @@ class Performance:
                 if self.owner:
                     raise ValueError('Another tab controls this session')
                 try:
+                    gain = volume_parameter(self.client).requested
                     self._open_stream()
                 except (OSError, RuntimeError, ValueError):
                     raise ValueError('Daemon unavailable') from None
                 self.owner = secrets.token_hex(16)
                 self.sequence = 1
                 self.deadline = time.monotonic() + 3
-                return dict(owner=self.owner)
+                return dict(owner=self.owner, gain=gain)
             if not self.owner or data.get('owner') != self.owner:
                 raise ValueError('Keyboard disconnected')
             if action == 'disconnect':
@@ -153,6 +172,15 @@ class Performance:
                     if time.monotonic() >= self.renew_at:
                         self.stream.close()
                         self._open_stream()
+                elif action == 'volume':
+                    gain = data.get('gain')
+                    if type(gain) not in (int, float) or not 0 <= gain <= 4:
+                        raise ValueError('Invalid gain')
+                    command = sdk.Parameter('instrument', 'level', 'gain',
+                                            gain, self.client.arrival())
+                    result = self.stream.submit(command).outcome
+                    if not isinstance(result, sdk.Queued):
+                        raise RuntimeError('Volume admission failed')
                 elif action == 'play':
                     messages = data.get('messages')
                     if (not isinstance(messages, list)

@@ -5,6 +5,22 @@ function performanceKeyboard(info) {
   const endpoint = "/api/performance";
   let owner = null, sequence, busy = false, pending = [], reset = false;
   const connect = $("connect-player");
+  const level = $("output-level");
+  let nextGain = null;
+  function showLevel(db) {
+    level.value = db;
+    const label = db < -48 ? "Mute" : (db > 0 ? "+" : "") + db + " dB";
+    $("level-db").textContent = label;
+    level.setAttribute("aria-valuetext", label);
+  }
+  function volume(db) {
+    if (!owner) return;
+    showLevel(db);
+    nextGain = db < -48 ? 0 : 10 ** (db / 20);
+    queueMicrotask(() => flush());
+  }
+  level.oninput = () => volume(Number(level.value));
+  $("unity").onclick = () => volume(0);
   const clear = () => {
     held.clear();
     pressed.clear();
@@ -24,6 +40,8 @@ function performanceKeyboard(info) {
         body: JSON.stringify({action: "disconnect", owner})}).catch(() => {});
     }
     owner = null;
+    nextGain = null;
+    level.disabled = $("unity").disabled = true;
     clear();
     pending = [];
     reset = false;
@@ -32,13 +50,18 @@ function performanceKeyboard(info) {
     notify(message, "error");
   }
   async function flush(heartbeat = false) {
-    if (!owner || busy || !(reset || pending.length || heartbeat)) return;
+    if (!owner || busy || !(reset || nextGain !== null || pending.length || heartbeat)) return;
     busy = true;
     const session = owner;
-    const action = reset ? "panic" : pending.length ? "play" : "heartbeat";
+    const action = reset ? "panic" : pending.length ? "play" :
+      nextGain !== null ? "volume" : "heartbeat";
     const body = {action, owner, sequence: sequence++};
     if (reset) reset = false;
     else if (pending.length) body.messages = pending.splice(0, 64);
+    else if (action === "volume") {
+      body.gain = nextGain;
+      nextGain = null;
+    }
     try {
       await apiJson(endpoint, body, AbortSignal.timeout(2000));
     } catch (e) {
@@ -66,6 +89,8 @@ function performanceKeyboard(info) {
     try {
       const result = await apiJson(endpoint, {action: "connect"}, AbortSignal.timeout(2500));
       owner = result.owner;
+      showLevel(result.gain > 0 ? Math.round(20 * Math.log10(result.gain)) : -49);
+      level.disabled = $("unity").disabled = false;
       sequence = 1;
       connect.hidden = true;
       setStatus("Connected", "ready");
@@ -98,5 +123,5 @@ function performanceKeyboard(info) {
   addEventListener("blur", panic);
   setInterval(() => flush(true), 750);
   open();
-  return {send, panic, connected: () => !!owner};
+  return {send, panic, volume, connected: () => !!owner};
 }

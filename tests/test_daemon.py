@@ -107,15 +107,17 @@ def make_bank(root):
     return bank
 
 
-def check(root, daemon, session_tool):
+def check(root, daemon, session_tool, mode):
     bank = make_bank(root)
     session = root / 'session.json'
     saved = root / 'saved.json'
     capture = root / 'capture'
-    create = [session_tool, 'create', session, bank, '48000']
+    create = [session_tool, mode, session, bank, '48000']
     subprocess.run(create, check=True)
     spec = json.loads(session.read_text())
-    spec['event_inputs'][0]['capacity'] = 2
+    for queue in spec['event_inputs']:
+        if queue['id'] == 'midi':
+            queue['capacity'] = 2
     session.write_text(json.dumps(spec))
     args = [daemon, '--backend=null', '--no-midi', f'--session={session}']
     bind = f'--corda-bank={bank}'
@@ -174,8 +176,16 @@ def check(root, daemon, session_tool):
     moved = bank.rename(root / 'relocated.gbk')
     subprocess.run([session_tool, 'check', saved, moved], check=True)
     print('Daemon stereo, scheduling, rejection, recovery and save passed')
+    return audio[start:stop]
 
 
 if __name__ == '__main__':
     with tempfile.TemporaryDirectory(dir=ROOT / 'develop/output') as folder:
-        check(Path(folder), *sys.argv[1:])
+        captures = []
+        for mode in ('create', 'performance'):
+            root = Path(folder) / mode
+            root.mkdir()
+            captures.append(check(root, *sys.argv[1:], mode=mode))
+        np.testing.assert_allclose(captures[1], 10 * captures[0],
+                                   rtol=2e-6, atol=1e-8)
+        print('Performance stereo output verified at +20 dB')

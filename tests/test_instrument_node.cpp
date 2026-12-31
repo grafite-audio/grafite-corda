@@ -12,6 +12,7 @@
 #include <iostream>
 
 #include "allocation_tracking.hpp"
+#include "../src/peak_limiter.hpp"
 
 namespace {
 using namespace grafite;
@@ -44,6 +45,35 @@ std::vector<Strike> score(const char* path)
     }
     check(file.eof() && !result.empty(), "Invalid test schedule");
     return result;
+}
+
+void test_peak_limiter()
+{
+    PeakLimiter limiter;
+    limiter.prepare({48000, 4, 16});
+    std::array<float, 8> in{0.25f, 4, 0, 0, -0.5f, -2, 0, 0};
+    std::array<float, 8> out{};
+    const ConstAudioBufferView input(in.data(), 2, 4, 4);
+    AudioBufferView output(out.data(), 2, 4, 4);
+    auto render = [&] {
+        tracking = true;
+        limiter.process({4, 0, {&input, 1}, {&output, 1}, {}, {}});
+        tracking = false;
+    };
+    render();
+    check(out[0] == in[0] && out[4] == in[4], "Low signal changed");
+    check(out[1] == 0.89f && out[5] == -0.445f, "Linked peak attenuation");
+    in.fill(0.25f);
+    render();
+    check(out[0] < out[3] && out[3] < 0.25f, "Missing release across blocks");
+    limiter.reset();
+    in[4] = -8;
+    render();
+    check(out[4] == -0.89f && out[0] == 0.89f / 32, "Right peak ignored");
+    limiter.reset();
+    in.fill(0.125f);
+    render();
+    check(in == out && !allocations && !frees, "Reset or allocation failure");
 }
 
 void parity(const char* path, int rate, const char* schedule, int voices,
@@ -229,6 +259,7 @@ try {
     contracts(argv[1], rate);
     controller_parity(argv[1], rate);
     for (int i = 3; i < 6; ++i) parity(argv[1], rate, argv[i], i == 4 ? 4 : 16);
+    test_peak_limiter();
     parity(argv[1], rate, argv[5], 16, InstrumentNode::default_gain);
     check(!allocations && !frees, "Processing allocated or released memory");
     return 0;

@@ -6,15 +6,40 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C13](C13.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C14](C14.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
    described in [C10](C10.md). Keep generated files under develop/output/.
-4. Run `python3 corda_lab/perform.py --backend coreaudio` on macOS
-   for the [C13 keyboard trial](C13.md). Record the maintainer's report
-   before adjusting latency or gain. Compare Web MIDI with direct native
-   MIDI in C14. Keep the two input paths separate.
+4. Lower the monitoring level before starting CoreAudio. Repeat the
+   [volume trial](C14.md) and record the preferred level, chord dynamics
+   and CC7 behavior. Compare Web MIDI with direct MIDI at matched gain.
+   Treat the subtractive synth as a separate calibration task.
+
+## C14 acceptance
+
+- Baseline Corda 1b14f3f and GRAFITE 1d4f0fc. The maintainer confirmed
+  C13 compilation, virtual keys and external MIDI playback on macOS.
+  Output remained too quiet even with the Mac speakers at maximum.
+- Corda changes only. The temporary Performance graph adds a smoothed
+  stereo gain and a linked sample peak limiter. Startup level increased
+  by 20 dB below limiting. Existing sessions retain their gain. See
+  [C14](C14.md) for measurements and the trial procedure.
+- macOS offline checks, five native targets, 14 lab tests, seven tests
+  with GRAFITE, five bridge tests and Node checks passed. Both session
+  modes passed capture, recovery and relocation. The two stereo captures
+  matched at a factor of ten below limiting. The focused preview suite
+  also passed after extending CC7 coverage. Limiter tests covered stereo
+  balance, release across blocks, reset and ordinary allocation probes.
+- The in-app browser trial on null audio exercised sustain, the 0 dB
+  button, boost and mute. Eight events delivered, zero late or dropped,
+  peak 0.213704 and healthy shutdown. No C14 speaker or physical CC7
+  trial, direct MIDI latency measurement or hosted CI result yet.
+- A separate null probe of the pinned host's subtractive_poly example
+  measured C4 at −52.2 dBFS and eight notes at −39.0 dBFS using the same
+  velocity and window as C14. That example uses master_gain 0.08 and
+  root_capacity mixing. Recheck its patches before changing its defaults.
+  No host-wide level change was made.
 
 ## C13 acceptance
 

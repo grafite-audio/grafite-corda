@@ -43,7 +43,7 @@ def instrument(bank, backend, port):
     daemon = OUTPUT / 'daemon/grafited'
     with tempfile.TemporaryDirectory(dir=OUTPUT) as folder:
         session = Path(folder) / 'performance.json'
-        subprocess.run([tool, 'create', session, bank, '48000'], check=True)
+        subprocess.run([tool, 'performance', session, bank, '48000'], check=True)
         name = Bank(bank).info['name']
         command = [daemon, f'--session={session}', f'--corda-bank={bank}',
                    f'--backend={backend}', '--no-midi', '--listen=0']

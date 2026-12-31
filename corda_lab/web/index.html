@@ -107,6 +107,11 @@
     <div><p id="backend"></p><h2 id="bank-name"></h2></div>
     <div id="notes" aria-label="Held notes">—</div>
     <div class="playing">
+      <label class="volume-strip">Volume
+        <input id="output-level" type="range" min="-49" max="12" value="-6" disabled>
+        <output id="level-db" for="output-level">−6 dB</output>
+      </label>
+      <button id="unity" type="button" disabled title="Set output gain to unity">0 dB</button>
       <label>Velocity <input id="velocity" type="range" min="1" max="127" value="86">
         <output id="strength" for="velocity"></output></label>
       <button id="connect-player" class="primary" hidden>Reconnect</button>

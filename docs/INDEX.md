@@ -3,6 +3,7 @@
 Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
 
 - [Implemented features and planned work](ROADMAP.md)
+- [C14 performance volume and peak protection](C14.md)
 - [C13 browser performance](C13.md)
 - [C12 daemon integration and keyboard trial](C12.md)
 - [C11 offline instrument sessions](C11.md)

@@ -24,6 +24,10 @@ inline constexpr char instrument_type[] = "corda.instrument";
     std::string bank_id, ProcessSpec spec, unsigned channel = 0,
     std::size_t voices = 16, double gain = 0.05);
 
+/// Browser performance graph. Requires the host built-in provider.
+[[nodiscard]] session::SessionDefinition performance_session(
+    std::string bank_id, ProcessSpec spec);
+
 /// Control owner only. Quiesce producers and destroy driver bindings before
 /// replacement. A successful replacement invalidates borrowed runtime handles.
 class SessionSlot {

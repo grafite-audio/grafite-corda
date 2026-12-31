@@ -719,7 +719,7 @@ function midiMessage(port, [s, a, b]) {
   clearTimeout(midi.indicator);
   $("midi").toggleAttribute("data-active", true);
   midi.indicator = setTimeout(() => $("midi").toggleAttribute("data-active", false), 120);
-  if (midi.controller && kind === 0xb0 && [120, 121, 123].includes(a)) {
+  if (midi.controller && kind === 0xb0 && [7, 120, 121, 123].includes(a)) {
     midi.controller(a, b);
     return;
   }
@@ -758,7 +758,7 @@ function updateMidi() {
   }
   $("midi").dataset.mode = connected.length ? "connected" : "waiting";
   $("midi-status").textContent = connected.length ? connected.map(p => p.name).join(", ") : "MIDI: no device";
-  $("midi-info").textContent = connected.length ? (player ? "Keys and sustain enabled." : "Ready. Keys, sustain and pitch bend are enabled.")
+  $("midi-info").textContent = connected.length ? (player ? "Keys, sustain and CC7 volume enabled." : "Ready. Keys, sustain and pitch bend are enabled.")
     : "Connect a MIDI device for automatic detection.";
   $("midi-connect").hidden = true;
   $("midi-options").hidden = false;
@@ -908,6 +908,8 @@ async function start() {
   if (d.performance) {
     player = performanceKeyboard(d.performance);
     midi.controller = (cc, value) => {
+      // CC7 reaches unity. Reserve positive boost for deliberate UI edits.
+      if (cc === 7) return player.volume(value ? Math.round(-48 + 48 * value / 127) : -49);
       if (cc === 121) $("pedal").checked = false;
       else {
         releaseNotes();

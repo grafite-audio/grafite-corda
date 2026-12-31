@@ -9,7 +9,7 @@ const code = fs.readFileSync(path.join(__dirname, "../corda_lab/web/performance.
 
 const elements = new Map(), events = new Map(), sent = [];
 function $(id) {
-  if (!elements.has(id)) elements.set(id, {parentElement: {}, value: "86"});
+  if (!elements.has(id)) elements.set(id, {parentElement: {}, value: "86", setAttribute() {}});
   return elements.get(id);
 }
 let respond, heartbeat;
@@ -23,7 +23,7 @@ const env = {
   setStatus() {}, notify() {}, changePedal() {},
   apiJson: async (route, body) => {
     assert.equal(route, "/api/performance");
-    if (body.action === "connect") return {owner: "test"};
+    if (body.action === "connect") return {owner: "test", gain: 0.5};
     sent.push(JSON.parse(JSON.stringify(body)));
     return new Promise(resolve => { respond = resolve; });
   },
@@ -56,8 +56,20 @@ async function check() {
   assert.deepEqual(sent.map(x => x.sequence), [1, 2, 3, 4]);
   respond();
   await tick();
+  assert.equal($("output-level").value, -6);
+  player.volume(-10);
+  player.volume(12);
+  await tick();
+  assert.equal(sent[4].action, "volume");
+  assert.equal(sent[4].gain, 10 ** 0.6);
+  player.volume(-49);
+  respond();
+  await tick();
+  assert.equal(sent[5].gain, 0);
+  respond();
+  await tick();
   events.get("pagehide")();
-  assert.equal(sent[4].action, "disconnect");
+  assert.equal(sent[6].action, "disconnect");
   assert.ok(!player.connected());
   console.log("Browser batching, note release, panic and disconnect passed");
 }
