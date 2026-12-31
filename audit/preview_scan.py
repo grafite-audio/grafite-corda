@@ -85,7 +85,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--jobs', type=int, default=2)
     args = parser.parse_args()
-    jobs = [(p, fs) for fs in m.SAMPLE_RATES for p in m.FACTORY_PRESETS]
+    jobs = [(p, fs) for fs in m.SAMPLE_RATES for p in m.LAB_PRESETS]
     with ProcessPoolExecutor(args.jobs) as pool:
         data = dict(factory=list(pool.map(scan, jobs)),
                     pluck=list(pool.map(pluck, m.SAMPLE_RATES)))

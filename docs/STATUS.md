@@ -6,14 +6,31 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C7](C7.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C8](C8.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
-3. Listen to [C4 and its masked pair](../examples/acoustics/README.md).
-   Record whether the plucked quality survives removal of the attack.
-   Next compare excitation, bridge and output spectra at C4 and A4.
+3. Compare the [four-way sequences](../examples/voicing/README.md),
+   starting with C4-076 and C4-076-body. Record preferences by register.
+   Check the fifth partial around C4 and the fundamental decay at A4
+   before changing losses. Reproduce with python3 -B audit/voicing.py.
 4. The optional GRAFITE adapter is deferred. Recheck both develop
    revisions before implementing the integration review.
+
+## C8 acceptance
+
+- Baseline c6a1ac3. User found Grand Piano believable, with metallic
+  brightness persisting in the masked comparison. Preserve that voice.
+- Added Concert Grand and Warm Grand to the lab, eight four-way WAVs,
+  stage measurements, parameter controls and six-band decay analysis.
+  No DSP algorithm, host, default, guitar or main branch change.
+- Warm Grand reduced body centroid error in 15/15 C7 comparisons.
+  Attack contrast and partial balance still differ. See [C8](C8.md).
+- Offline regression passed. Four C8 tests passed separately. Both
+  new voices passed the engine 3 preview scan across 88 keys at 44.1,
+  48 and 96 kHz. Five native Release and 14 lab tests including
+  loopback passed. WAVs and metrics reproduced byte for byte.
+- Listener assessment of new voices, browser playback, physical MIDI,
+  hardware audio and hosted CI remain unverified.
 
 ## C7 acceptance
 

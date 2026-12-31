@@ -16,6 +16,10 @@ unscaled peaks. Daemon integration is planned.
 or read the [acoustic comparison](docs/C7.md). Recording credits and
 license terms are included with the WAVs.
 
+[Compare the Yamaha with three piano voicings](examples/voicing/README.md)
+and review the [partial decay analysis](docs/C8.md). Concert Grand and
+Warm Grand are available in the lab alongside the original Grand Piano.
+
 ## Quick start
 
 Use Python 3 with NumPy. Run from the repository root.

@@ -34,7 +34,7 @@ class EngineTests(unittest.TestCase):
         self.assertGreater(a['1']['early'], 1.5 * a['1']['late'])
 
     def test_uniform_level(self):
-        for f in engine.FACTORY_PRESETS:
+        for f in engine.LAB_PRESETS:
             s = engine.Instrument(f['parameters'])
             ref = s.reference_bands()
             for midi in (24, 45, 60, 80, 100):
@@ -146,6 +146,14 @@ class ApplicationTests(unittest.TestCase):
             self.call(*a, **k)
         self.assertEqual(c.exception.code, code)
         c.exception.close()
+
+    def test_piano_voicings(self):
+        presets = self.call('/api/schema')['factory']
+        self.assertEqual(presets[:-2], engine.FACTORY_PRESETS)
+        self.assertEqual([p['name'] for p in presets[-2:]],
+                         ['Concert Grand', 'Warm Grand'])
+        for preset in presets[-2:]:
+            engine.validate(preset['parameters'])
 
     def test_prepare_play_and_analyze(self):
         params = {'duration': 2}

@@ -312,7 +312,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         q = dict(v.split('=', 1) for v in query_string.split('&') if '=' in v)
         if route == '/api/schema':
             return self._json({'parameters': engine.PARAMETERS,
-                               'factory': engine.FACTORY_PRESETS,
+                               'factory': engine.LAB_PRESETS,
                                'level': self.lab.model.level,
                                'engine': self.lab.model.engine,
                                'centers': engine.CENTERS.tolist(),

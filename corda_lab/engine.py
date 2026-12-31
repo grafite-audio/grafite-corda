@@ -134,6 +134,18 @@ FACTORY_PRESETS = [
 ]
 
 
+# Keep the C1 factory measurement set and preset indices stable.
+PIANO_VOICINGS = [
+    {'name': 'Concert Grand', 'parameters': dict(
+        bass_contact=4.5, treble_contact=0.25, shape=1.35, dynamics=1.35,
+        bass_position=0.165, treble_position=0.09)},
+    {'name': 'Warm Grand', 'parameters': dict(
+        bass_contact=6, treble_contact=0.24, shape=1.5, dynamics=1.28,
+        bass_position=0.215, treble_position=0.115)},
+]
+LAB_PRESETS = FACTORY_PRESETS + PIANO_VOICINGS
+
+
 def validate(parameters):
     """Validate input and fill missing parameters with their defaults."""
     if not isinstance(parameters, dict):

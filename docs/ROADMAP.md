@@ -15,11 +15,13 @@ moves between planned, implemented and verified states.
 | [C5 polyphony](C5.md) | Sample-offset events, bounded pool, damping, sustain, retriggers and steals | Impulse banks only. 16 primary slots by default |
 | [C6 audition](C6.md) | Text schedules, polyphonic WAV, peak and RMS analysis, repeated-release protection | Standalone offline playback. Two-pass attenuation is specific to the sequence tool |
 | [C7 acoustics](C7.md) | 15 stereo comparisons, masked C4, attack and spectral measurements | One Yamaha C5, approximate dynamic matching |
+| [C8 voicing](C8.md) | Concert Grand, Warm Grand, partial bands and four-way WAVs | Prescribed hammer pulse, one measured piano |
 
 ## Proposed next work
 
-- **Piano voicing.** Review the masked pair and isolate hammer, bridge
-  and board contributions before changing the model.
+- **Piano voicing.** Collect listening feedback on both new presets.
+  Test adjacent keys for partial suppression and study fundamental
+  decay separately from attack. Validate against another instrument.
 - **Deferred offline GRAFITE adapter.** Implement the optional stereo node
   described in the [integration review](INTEGRATION.md). Verify event
   translation, controller distinctions, buffer lifetime and output gain
