@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <filesystem>
 #include <memory>
+#include <string>
 
 namespace grafite::corda {
 
@@ -26,7 +27,8 @@ public:
     static constexpr AudioOutputIndex stereo_output{0};
 
     explicit InstrumentNode(std::filesystem::path bank, unsigned channel = 0,
-                            std::size_t voices = 16, float gain = default_gain);
+                            std::size_t voices = 16, float gain = default_gain,
+                            std::string expected_asset = {});
     ~InstrumentNode() override;
 
     event::InputCapabilities event_input_capabilities(
@@ -48,6 +50,7 @@ private:
     struct State;
     std::unique_ptr<State> state_;
     std::filesystem::path path_;
+    std::string expected_asset_;
     unsigned channel_;
     std::size_t voices_;
     float target_;

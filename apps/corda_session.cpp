@@ -1,0 +1,47 @@
+// GRAFITE Corda - Create and check offline instrument sessions
+// SPDX-License-Identifier: LGPL-2.1-only
+
+#include <grafite/corda/session.hpp>
+
+#include <charconv>
+#include <iostream>
+
+int main(int argc, char** argv)
+try {
+    using namespace grafite;
+    const std::string_view command = argc > 1 ? argv[1] : "";
+    const bool create = command == "create" && argc == 5;
+    if (!create && !(command == "check" && argc >= 4)) {
+        throw std::invalid_argument(
+            "Usage: corda_session create SESSION BANK RATE | check SESSION BANK [BANK...]");
+    }
+    const std::filesystem::path target = argv[2];
+    if (create && std::filesystem::exists(std::filesystem::symlink_status(target))) {
+        throw std::invalid_argument("Session target already exists");
+    }
+    std::vector<std::filesystem::path> paths;
+    for (int i = 3; i < (create ? 4 : argc); ++i) paths.emplace_back(argv[i]);
+    session::ModuleCatalog catalog;
+    const auto ids = corda::register_provider(catalog, paths);
+    corda::SessionSlot slot;
+    if (create) {
+        const std::string_view text = argv[4];
+        int rate{};
+        const auto end = text.data() + text.size();
+        const auto parsed = std::from_chars(text.data(), end, rate);
+        if (parsed.ec != std::errc{} || parsed.ptr != end) {
+            throw std::invalid_argument("Expected an integer sample rate");
+        }
+        slot.replace(catalog, corda::instrument_session(
+            ids.front(), {double(rate), 512, 256}));
+        slot.save(target);
+    } else {
+        slot.open(catalog, target);
+    }
+    std::cout << "Prepared session at " << slot.current().resolved.processing.sample_rate
+              << " Hz\n";
+    return 0;
+} catch (const std::exception& e) {
+    std::cerr << e.what() << '\n';
+    return 1;
+}

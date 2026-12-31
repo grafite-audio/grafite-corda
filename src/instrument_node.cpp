@@ -18,14 +18,18 @@ struct InstrumentNode::State {
     float gain{};
     std::size_t remaining{};
 
-    State(const std::filesystem::path& path, ProcessSpec setup, std::size_t voices)
+    State(const std::filesystem::path& path, ProcessSpec setup, std::size_t voices,
+          const std::string& expected)
         : spec(setup), events(spec.max_events_per_port),
-          player(load(path), voices)
+          player(load(path, expected), voices)
     {}
 
-    SampleBank load(const std::filesystem::path& path)
+    SampleBank load(const std::filesystem::path& path, const std::string& expected)
     {
         auto bank = SampleBank::load(path, static_cast<int>(spec.sample_rate));
+        if (!expected.empty() && bank.asset_id() != expected) {
+            throw BankFormatError("Corda bank identity changed");
+        }
         for (int key = 21; key <= 108; ++key) {
             covered[key] = bank.region(key, 1) != nullptr;
         }
@@ -87,8 +91,9 @@ struct InstrumentNode::State {
 };
 
 InstrumentNode::InstrumentNode(std::filesystem::path bank, unsigned channel,
-                               std::size_t voices, float gain)
-    : path_(std::move(bank)), channel_(channel), voices_(voices), target_(gain)
+                               std::size_t voices, float gain, std::string expected_asset)
+    : path_(std::move(bank)), expected_asset_(std::move(expected_asset)),
+      channel_(channel), voices_(voices), target_(gain)
 {
     if (channel > 15 || !(gain >= 0 && gain <= 1)) {
         throw std::invalid_argument("Invalid Corda channel or master gain");
@@ -107,19 +112,20 @@ event::InputCapabilities InstrumentNode::event_input_capabilities(
 
 void InstrumentNode::prepare(const ProcessSpec& spec)
 {
+    if (path_.empty()) throw BankFormatError("Missing Corda bank binding");
     if (!spec.max_block_size || !spec.max_events_per_port ||
         (spec.sample_rate != 44100 && spec.sample_rate != 48000 &&
          spec.sample_rate != 96000)) {
         throw std::invalid_argument("Invalid Corda process specification");
     }
-    state_ = std::make_unique<State>(path_, spec, voices_);
+    state_ = std::make_unique<State>(path_, spec, voices_, expected_asset_);
     reset();
 }
 
 void InstrumentNode::replace_bank(std::filesystem::path bank)
 {
     if (!state_) throw std::logic_error("Prepare Corda before replacing its bank");
-    auto next = std::make_unique<State>(bank, state_->spec, voices_);
+    auto next = std::make_unique<State>(bank, state_->spec, voices_, expected_asset_);
     path_.swap(bank);
     state_.swap(next);
     reset();

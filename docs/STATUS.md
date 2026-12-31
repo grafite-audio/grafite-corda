@@ -6,16 +6,33 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C10](C10.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C11](C11.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run ./audit/check_grafite.sh with the pinned checkout described in
    [C10](C10.md). Keep generated files under develop/output/.
-4. Next review the host instrument descriptor, bank asset ownership,
-   startup failure handling and offline session round trip. Recheck
-   both develop revisions before host changes. Listening is paused.
-   Request an interface test once the browser can drive the Corda
-   instrument through the daemon.
+4. Recheck both develop revisions before C12. Inspect the daemon's
+   module catalog and session startup path. Make Corda opt-in, bind
+   trusted banks before building and handle MIDI ingress failures.
+   Listening is paused. Ask for an interface test once the browser
+   can drive the instrument through the daemon.
+
+## C11 acceptance
+
+- Baseline Corda 5a5619c and GRAFITE 6ccb30d. No host edits.
+  Registered corda.instrument 1.0 in the optional offline provider.
+  Session JSON stores a portable GBK manifest ID and setup options.
+- Session runtime output matched the standalone stereo reference
+  before and after bank relocation. Rejected invalid JSON, contract,
+  options, missing or changed assets, corrupt samples, rate mismatch
+  and running replacement. The previous runtime remained usable.
+- Offline suite passed, 14 lab tests including loopback, five standalone
+  native targets and seven Release targets with the host. The focused
+  session test passed Debug (-O1) with AddressSanitizer and
+  UndefinedBehaviorSanitizer. CLI create and check also prepared an
+  88-region 48 kHz Warm Grand - Damped Board impulse bank (86.1 MiB).
+- No live driver, browser, physical MIDI, other platforms or hosted CI
+  tested. Session state covers setup only. See [C11](C11.md).
 
 ## C10 acceptance
 

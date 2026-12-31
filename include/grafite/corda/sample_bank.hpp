@@ -9,6 +9,7 @@
 #include <filesystem>
 #include <span>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 namespace grafite::corda {
@@ -72,6 +73,10 @@ public:
         const std::filesystem::path& path, int sample_rate,
         std::uint64_t max_file_bytes = 512ULL * 1024 * 1024);
 
+    /// Read only the bounded manifest. Full validation occurs in load().
+    [[nodiscard]] static std::string identify(const std::filesystem::path& path);
+    [[nodiscard]] const std::string& asset_id() const noexcept { return asset_id_; }
+
     [[nodiscard]] int sample_rate() const noexcept { return rate_; }
     [[nodiscard]] int engine() const noexcept { return engine_; }
     [[nodiscard]] BankContent content() const noexcept { return content_; }
@@ -93,6 +98,7 @@ public:
 
 private:
     SampleBank() = default;
+    std::string asset_id_;
     int rate_{}, engine_{};
     BankContent content_{};
     ExcitationSettings excitation_;

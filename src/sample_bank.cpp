@@ -184,6 +184,46 @@ void verify_samples(std::span<float> samples, View expected)
     }
 }
 
+std::string manifest(std::ifstream& file, std::uint64_t max_file_bytes,
+                     std::uint64_t& start)
+{
+    require(file.is_open(), "Cannot open GBK file");
+    const auto size = file.tellg();
+    require(size >= 64 && static_cast<std::uint64_t>(size) <= max_file_bytes,
+            "GBK file size outside limits");
+    std::array<unsigned char, 64> header;
+    read_at(file, 0, header.data(), header.size());
+    require(View(reinterpret_cast<const char*>(header.data()), 8) == "GRAFBANK" &&
+            little_endian(header.data() + 8, 8) == 1 &&
+            std::all_of(header.begin() + 32, header.end(),
+                        [](auto b) { return b == 0; }), "Invalid GBK 1 header");
+    start = little_endian(header.data() + 16, 8);
+    const auto length = little_endian(header.data() + 24, 8);
+    require(start >= 64 && length > 0 && length <= max_metadata &&
+            start <= static_cast<std::uint64_t>(size) &&
+            length == static_cast<std::uint64_t>(size) - start,
+            "Invalid GBK metadata bounds");
+    std::string text(length, '\0');
+    read_at(file, start, text.data(), text.size());
+    return text;
+}
+
+std::string manifest_id(View text)
+{
+    unsigned char digest[EVP_MAX_MD_SIZE];
+    unsigned length = 0;
+    require(EVP_Digest(text.data(), text.size(), digest, &length,
+                       EVP_sha256(), nullptr) == 1 && length == 32,
+            "Cannot identify GBK manifest");
+    constexpr View hex = "0123456789abcdef";
+    std::string id = "gbk1_";
+    for (unsigned i = 0; i < length; ++i) {
+        id += hex[digest[i] >> 4];
+        id += hex[digest[i] & 15];
+    }
+    return id;
+}
+
 struct Payload {
     std::uint64_t start, end;
     View digest;
@@ -200,28 +240,19 @@ const SampleRegion* SampleBank::region(int note, int velocity) const noexcept
     return index && index <= regions_.size() ? &regions_[index - 1] : nullptr;
 }
 
+std::string SampleBank::identify(const std::filesystem::path& path)
+{
+    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    std::uint64_t start{};
+    return manifest_id(manifest(file, 512ULL * 1024 * 1024, start));
+}
+
 SampleBank SampleBank::load(const std::filesystem::path& path, int sample_rate,
                             std::uint64_t max_file_bytes)
 try {
     std::ifstream file(path, std::ios::binary | std::ios::ate);
-    require(file.is_open(), "Cannot open GBK file");
-    const auto size = file.tellg();
-    require(size >= 64 && static_cast<std::uint64_t>(size) <= max_file_bytes,
-            "GBK file size outside limits");
-    std::array<unsigned char, 64> header;
-    read_at(file, 0, header.data(), header.size());
-    require(View(reinterpret_cast<const char*>(header.data()), 8) == "GRAFBANK" &&
-            little_endian(header.data() + 8, 8) == 1 &&
-            std::all_of(header.begin() + 32, header.end(),
-                        [](auto b) { return b == 0; }), "Invalid GBK 1 header");
-    const auto start = little_endian(header.data() + 16, 8);
-    const auto length = little_endian(header.data() + 24, 8);
-    require(start >= 64 && length > 0 && length <= max_metadata &&
-            start <= static_cast<std::uint64_t>(size) &&
-            length == static_cast<std::uint64_t>(size) - start,
-            "Invalid GBK metadata bounds");
-    std::string text(length, '\0');
-    read_at(file, start, text.data(), text.size());
+    std::uint64_t start{};
+    const auto text = manifest(file, max_file_bytes, start);
     simdjson::dom::parser parser;
     const Json doc = parser.parse(text).value();
     validate_json(doc);
@@ -235,6 +266,7 @@ try {
             doc["generator"]["name"].value().is_string(),
             "Invalid GBK provenance");
     SampleBank bank;
+    bank.asset_id_ = manifest_id(text);
     bank.rate_ = integer(doc["sample_rate"], 44100, 96000);
     require(bank.rate_ == sample_rate &&
             (sample_rate == 44100 || sample_rate == 48000 || sample_rate == 96000),
