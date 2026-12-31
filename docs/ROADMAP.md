@@ -14,10 +14,13 @@ moves between planned, implemented and verified states.
 | [C4 physical playback](C4.md) | Hammer, pick, impulse, bridge convolution and modal stereo radiation | Uses prepared bridge responses |
 | [C5 polyphony](C5.md) | Sample-offset events, bounded pool, damping, sustain, retriggers and steals | Impulse banks only. 16 primary slots by default |
 | [C6 audition](C6.md) | Text schedules, polyphonic WAV, peak and RMS analysis, repeated-release protection | Standalone offline playback. Two-pass attenuation is specific to the sequence tool |
+| [C7 acoustics](C7.md) | 15 stereo comparisons, masked C4, attack and spectral measurements | One Yamaha C5, approximate dynamic matching |
 
 ## Proposed next work
 
-- **C7, offline GRAFITE adapter.** Implement the optional stereo node
+- **Piano voicing.** Review the masked pair and isolate hammer, bridge
+  and board contributions before changing the model.
+- **Deferred offline GRAFITE adapter.** Implement the optional stereo node
   described in the [integration review](INTEGRATION.md). Verify event
   translation, controller distinctions, buffer lifetime and output gain
   against standalone playback before registering a module.

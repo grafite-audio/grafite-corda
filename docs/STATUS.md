@@ -1,22 +1,34 @@
 # Development checkpoint
 
-Updated 2026-12-30. This is the rolling acceptance record for Corda.
+Updated 2026-12-31. This is the rolling acceptance record for Corda.
 Work on develop. Keep main unchanged until explicit consolidation.
 
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C6](C6.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C7](C7.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
-3. Run `python3 -B audit/audition.py` for four listening files and levels.json.
-   Use --full for the three-rate headroom sweep or --step 1 to sample
-   every key. Keep all generated banks and audio under develop/output/.
-4. Proposed C7 starts in grafite-corda with an optional offline adapter
-   against a pinned GRAFITE checkout. Recheck both develop revisions.
-   Preserve raw key identity, MIDI channel and event offsets. Test CC120,
-   CC121 and CC123 separately, handle unsupported bend explicitly, verify
-   master headroom and compare stereo blocks before daemon integration.
+3. Listen to [C4 and its masked pair](../examples/acoustics/README.md).
+   Record whether the plucked quality survives removal of the attack.
+   Next compare excitation, bridge and output spectra at C4 and A4.
+4. The optional GRAFITE adapter is deferred. Recheck both develop
+   revisions before implementing the integration review.
+
+## C7 acceptance
+
+- Baseline 6559fb4. Acoustic review took priority over the adapter.
+  No engine, preset, host or main branch changes.
+- User found the guitar convincing and the piano possibly too plucked.
+  Published 15 recorded/model pairs plus one masked C4 comparison.
+  Source FLACs matched the pinned upstream Git objects. See [C7](C7.md)
+  for conditions, limitations and the next experiment.
+- Higher body centroid in all 15 simulations. Attack contrast varies by
+  register. Cause and listener preference remain open.
+- Offline suite, git diff --check and four separate acoustic tests passed.
+  Regeneration reproduced the WAVs and metrics byte for byte. All five
+  native Release targets and 13 lab tests including loopback passed.
+  Browser, hardware, live MIDI and hosted CI were not tested.
 
 ## C6 acceptance
 

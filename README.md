@@ -12,6 +12,10 @@ to audition either bank type as a single note in a WAV file.
 The [sequence renderer](docs/C6.md) creates polyphonic WAVs and measures
 unscaled peaks. Daemon integration is planned.
 
+[Listen to Yamaha C5 and Corda side by side](examples/acoustics/README.md)
+or read the [acoustic comparison](docs/C7.md). Recording credits and
+license terms are included with the WAVs.
+
 ## Quick start
 
 Use Python 3 with NumPy. Run from the repository root.
