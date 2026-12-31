@@ -14,7 +14,8 @@ unscaled peaks. The [optional GRAFITE node](docs/C10.md) runs Corda
 in an offline stereo graph. The [session provider](docs/C11.md)
 registers corda.instrument and prepares saved sessions with external
 GBK files. The [optional daemon build](docs/C12.md) accepts native MIDI
-and authenticated HTTP v2 commands.
+and authenticated HTTP v2 commands. Launch the [performance keyboard](docs/C13.md)
+to play a prepared bank through grafited from the browser.
 
 [Listen to Yamaha C5 and Corda side by side](examples/acoustics/README.md)
 or read the [acoustic comparison](docs/C7.md). Recording credits and

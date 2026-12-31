@@ -34,7 +34,10 @@ class ReferenceTests(unittest.TestCase):
 
     def test_browser_bindings(self):
         html = (app.WEB / 'index.html').read_text()
-        js = (app.WEB / 'app.js').read_text()
+        scripts = re.findall(r'<script defer src="/([\w.-]+)"', html)
+        self.assertIn('app.js', scripts)
+        self.assertIn('performance.js', scripts)
+        js = '\n'.join((app.WEB / name).read_text() for name in scripts)
         ids = re.findall(r'\bid="([^"]+)"', html)
         self.assertEqual(len(ids), len(set(ids)))
         self.assertCountEqual(re.findall(r'data-slot="([^"]+)"', html),

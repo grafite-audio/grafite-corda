@@ -6,16 +6,37 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C12](C12.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C13](C13.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
    described in [C10](C10.md). Keep generated files under develop/output/.
-4. C13 starts with the local browser bridge. Inspect the lab server and
-   GRAFITE Python client, then exercise authenticated discovery, queue
-   ownership, note release and disconnect handling on null audio.
-   Request an interface trial when the browser drives the daemon.
-   Keep the current sound and default gain until device qualification.
+4. Run `python3 corda_lab/perform.py --backend coreaudio` on macOS
+   for the [C13 keyboard trial](C13.md). Record the maintainer's report
+   before adjusting latency or gain. Compare Web MIDI with direct native
+   MIDI in C14. Keep the two input paths separate.
+
+## C13 acceptance
+
+- Baseline Corda fc1df15 and pinned GRAFITE 1d4f0fc. Corda changes only.
+  Performance starts a dedicated daemon and temporary session. The
+  standalone editor retains its original Web Audio path. See [C13](C13.md)
+  for startup, supported controls, timeout behavior and the device trial.
+- Local macOS offline suite, 14 lab tests including loopback, five
+  standalone native tests, seven tests with the host and the C12 capture
+  passed. Four new bridge tests passed with the real null daemon.
+  They cover queue eligibility, origin, exclusive ownership, release,
+  stream rotation with forced renewal time, abandoned tab, malformed
+  MIDI, sequence errors and a simulated failed emergency. Node checks
+  covered ordered batches, panic priority and page exit. The new Node
+  test was run separately after the offline suite started.
+- Generated and loaded the 88-key Warm Grand Damped Board default bank.
+  The in-app browser trial used the existing equivalent C11 bank. The
+  keyboard, sustain, Panic, second-tab exclusion and reconnection after
+  tab close worked on null audio. Seven events delivered, zero late or
+  dropped, peak 0.00267989 and healthy shutdown. No device latency or
+  acoustic quality is inferred. CoreAudio, ALSA, physical Web MIDI,
+  hosted CI and a maintainer interface review remain open.
 
 ## C12 acceptance
 

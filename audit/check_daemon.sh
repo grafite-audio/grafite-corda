@@ -14,6 +14,7 @@ cmake -S "$host" -B "$build" -DCMAKE_BUILD_TYPE=Release \
 cmake --build "$build" --config Release --target grafited --parallel 4
 "${PYTHON:-python3}" -B tests/test_daemon.py "$build/grafited" \
     develop/output/grafite-node/corda_session
+PYTHONPATH="$host/python" "${PYTHON:-python3}" -B tests/test_performance.py -v
 git diff --check
 git diff --cached --check
 echo "ALL DAEMON CHECKS PASSED"

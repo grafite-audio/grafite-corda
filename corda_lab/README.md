@@ -1,5 +1,8 @@
 # Corda Lab
 
+For a dedicated daemon and browser keyboard see [Performance](../docs/C13.md).
+The following commands run the standalone editor and Web Audio preview.
+
 Use Python 3 with NumPy and a browser with Web Audio. Run these commands
 from the repository root in an environment with NumPy installed.
 

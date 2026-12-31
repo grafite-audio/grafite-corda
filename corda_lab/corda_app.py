@@ -249,6 +249,7 @@ def read_document(data):
 class RequestHandler(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     lab = None
+    performance = None
 
     def log_message(self, *args):
         pass
@@ -310,6 +311,10 @@ class RequestHandler(BaseHTTPRequestHandler):
     def _get(self):
         route, _, query_string = self.path.partition('?')
         q = dict(v.split('=', 1) for v in query_string.split('&') if '=' in v)
+        if self.performance and route == '/api/schema':
+            return self._json({'performance': self.performance.info})
+        if self.performance and route.startswith('/api/'):
+            return self._json({'error': 'Not found'}, 404)
         if route == '/api/schema':
             return self._json({'parameters': engine.PARAMETERS,
                                'factory': engine.LAB_PRESETS,
@@ -352,6 +357,10 @@ class RequestHandler(BaseHTTPRequestHandler):
         r = json.loads(self.rfile.read(body_length).decode())
         if not isinstance(r, dict):
             raise ValueError('Invalid request')
+        if self.performance:
+            if self.path != '/api/performance':
+                return self._json({'error': 'Not found'}, 404)
+            return self._json(self.performance.request(r))
         if self.path == '/api/prepare':
             s = self.lab.prepare(r.get('parameters'), r.get('fs'))
             return self._json({'id': s.id, 'strings': [
@@ -397,9 +406,10 @@ class Server(ThreadingHTTPServer):
     allow_reuse_address = True
 
 
-def create_server(port, model=engine.Instrument):
+def create_server(port, model=engine.Instrument, bridge=None):
     class Handler(RequestHandler):
-        lab = Lab(model)
+        lab = Lab(model) if bridge is None else None
+        performance = bridge
     return Server(('127.0.0.1', port), Handler)
 
 

@@ -19,14 +19,14 @@ moves between planned, implemented and verified states.
 | [C9 resonance and controls](C9.md) | Six piano variants and separate native CC120, CC121 and CC123 actions | Instrument-level events. No live host connection |
 | [C10 GRAFITE node](C10.md) | Optional compiled graph, MIDI translation, gain ramp and offline stereo parity | No registry, daemon or browser connection. Bend counted but ignored |
 | [C11 instrument sessions](C11.md) | Explicit provider, portable bank IDs, session creation, validation and stopped replacement | External GBK required. No daemon registration |
-| [C12 daemon](C12.md) | Explicit GBK binding, native MIDI recovery, HTTP v2 and stereo capture | Opt-in build. Physical devices and browser connection pending |
+| [C12 daemon](C12.md) | Explicit GBK binding, native MIDI recovery, HTTP v2 and stereo capture | Opt-in build. Direct native hardware trial pending |
+| [C13 performance](C13.md) | Browser keyboard, Web MIDI forwarding, dedicated daemon, single tab and disconnect recovery | Prepared 48 kHz impulse banks. Device qualification pending |
 
 ## Proposed next work
 
-- **C13 browser control.** Connect the local lab to a prepared daemon
-  session through the existing v2 API. Keep the token server-side.
-  Verify ownership, cancellation, panic and disconnect recovery before
-  asking for an interface trial. Preserve standalone preview.
+- **C14 performance qualification.** Collect the CoreAudio keyboard and
+  Web MIDI trial, compare with direct native MIDI and quantify latency
+  and headroom before changing gain or the transport.
 - **Host and device qualification.** Verify stopped bank replacement in the host,
   session persistence, routing and performance tests on real hardware.
   Preserve the independent lab and standalone library.

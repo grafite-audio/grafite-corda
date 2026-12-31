@@ -173,3 +173,19 @@ progress { width: 100%; accent-color: var(--amber); }
   .knob { --size: 47px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.performance main, .performance .preset-strip, .performance .group,
+.performance #export_bank, .performance .master-control, .performance .meter,
+.performance .keyboard-actions details:last-child { display: none; }
+body.performance { overflow: auto; height: auto; }
+.performance .topbar { padding: 14px 20px; }
+.performance .status { margin-left: auto; }
+.performance .keyboard-panel { margin: 0 2vw auto; padding: 16px; }
+.performance .keyboard { height: clamp(150px, 26vh, 300px); }
+#player { margin: auto 2vw 0; padding: 5vh 16px 3vh; }
+#backend { color: var(--blue); text-transform: uppercase; letter-spacing: .12em; }
+#bank-name { font-size: clamp(24px, 4vw, 46px); text-transform: none; }
+#notes { color: var(--amber); font-size: 24px; min-height: 2em; white-space: pre-wrap; }
+.playing, .playing label { display: flex; align-items: center; gap: 12px; }
+.playing { flex-wrap: wrap; margin-bottom: 12px; }
+#velocity { accent-color: var(--amber); }

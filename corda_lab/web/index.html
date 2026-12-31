@@ -6,6 +6,7 @@
   <title>Corda | Physical modelling</title>
   <link rel="icon" href="/logo.svg">
   <link rel="stylesheet" href="/app.css">
+  <script defer src="/performance.js"></script>
   <script defer src="/app.js"></script>
 </head>
 <body>
@@ -102,6 +103,16 @@
     </div>
   </main>
 
+  <section id="player" hidden aria-label="Performance">
+    <div><p id="backend"></p><h2 id="bank-name"></h2></div>
+    <div id="notes" aria-label="Held notes">—</div>
+    <div class="playing">
+      <label>Velocity <input id="velocity" type="range" min="1" max="127" value="86">
+        <output id="strength" for="velocity"></output></label>
+      <button id="connect-player" class="primary" hidden>Reconnect</button>
+    </div>
+    <p>A–P plays the highlighted keys. Use Z / X to shift octaves and hold Space for sustain.</p>
+  </section>
   <section class="keyboard-panel" aria-label="Keyboard">
     <div class="keyboard-header">
       <h2>Keyboard</h2><span>A0–C8 · 88 keys</span><span id="readyCount"></span>

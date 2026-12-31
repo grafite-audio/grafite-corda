@@ -45,6 +45,7 @@ function setStatus(text, mode) {
   $("status").parentElement.dataset.mode = mode;
 }
 
+let player = null;
 let ctx, output, volume = 0.6;
 const instruments = new Map();
 let active = null, voices = [], last = null, lastForce = null;
@@ -296,10 +297,11 @@ const held = new Map();
 const pedal = () => $("pedal").checked;
 
 async function press(m, force = P.force / 100) {
-  if (held.get(m)?.down) return;
+  if ((!player && !ctx) || (player && !player.connected()) || held.get(m)?.down) return;
   const t = {down: true, voice: null};
   held.set(m, t);
   keys.get(m).classList.add("held");
+  if (player) return player.send([144, m, clamp(Math.round(force * 127), 1, 127)]);
   last = center = m;
   lastForce = force;
   ctx.resume();
@@ -316,6 +318,10 @@ function releaseKey(m) {
   if (!t?.down) return;
   t.down = false;
   keys.get(m).classList.remove("held");
+  if (player) {
+    held.delete(m);
+    return player.send([128, m, 0]);
+  }
   if (!pedal()) damp(m, t);
 }
 function damp(m, t) {
@@ -324,6 +330,7 @@ function damp(m, t) {
   if (held.get(m) === t) held.delete(m);
 }
 function changePedal() {
+  if (player) return player.send([176, 64, pedal() ? 127 : 0]);
   if (!pedal()) for (const [m, t] of [...held]) damp(m, t);
 }
 
@@ -665,14 +672,14 @@ function changeOctave(d) {
 const pressed = new Map();
 const editing = e => e.target.closest?.("input[type=text], select, dialog, textarea");
 addEventListener("keydown", e => {
-  if ((e.metaKey || e.ctrlKey) && e.code === "KeyZ" && !editing(e)) {
+  if (!player && (e.metaKey || e.ctrlKey) && e.code === "KeyZ" && !editing(e)) {
     e.preventDefault();
     return e.shiftKey ? navigate(redoStack, undoStack) : navigate(undoStack, redoStack);
   }
   if (e.metaKey || e.ctrlKey || e.altKey || editing(e)) return;
   if (e.code === "Space" && !e.target.closest?.("button, summary, input[type=checkbox]")) {
     e.preventDefault();
-    if (!e.repeat) { $("pedal").checked = true; }
+    if (!e.repeat) { $("pedal").checked = true; changePedal(); }
     return;
   }
   if (e.repeat) return;
@@ -712,6 +719,10 @@ function midiMessage(port, [s, a, b]) {
   clearTimeout(midi.indicator);
   $("midi").toggleAttribute("data-active", true);
   midi.indicator = setTimeout(() => $("midi").toggleAttribute("data-active", false), 120);
+  if (midi.controller && kind === 0xb0 && [120, 121, 123].includes(a)) {
+    midi.controller(a, b);
+    return;
+  }
   if (kind === 0x90 && b) {
     if (a < NMIN || a > NMAX) return;
     if (!midi.note.has(port)) midi.note.set(port, new Set());
@@ -732,6 +743,8 @@ function midiMessage(port, [s, a, b]) {
 }
 function updateMidi() {
   const ports = [...midi.access.inputs.values()].filter(p => p.state === "connected");
+  if (player && midi.ports?.some(p => !ports.includes(p))) player.panic();
+  midi.ports = ports;
   const s = $("midi-port"), selected = recalled("midi.port") ?? recalled("midi.porta") ?? "";
   s.replaceChildren(new Option("All", ""), ...ports.map(p => new Option(p.name || "Unnamed", p.name)));
 
@@ -745,7 +758,7 @@ function updateMidi() {
   }
   $("midi").dataset.mode = connected.length ? "connected" : "waiting";
   $("midi-status").textContent = connected.length ? connected.map(p => p.name).join(", ") : "MIDI: no device";
-  $("midi-info").textContent = connected.length ? "Ready. Keys, sustain and pitch bend are enabled."
+  $("midi-info").textContent = connected.length ? (player ? "Keys and sustain enabled." : "Ready. Keys, sustain and pitch bend are enabled.")
     : "Connect a MIDI device for automatic detection.";
   $("midi-connect").hidden = true;
   $("midi-options").hidden = false;
@@ -765,8 +778,8 @@ async function startMidi() {
   $("midi-channel").value = recalled("midi.channel") ?? recalled("midi.canale") ?? "";
   $("midi-curve").value = recalled("midi.curve") ?? recalled("midi.curva") ?? "1";
   if (!$("midi-curve").value) $("midi-curve").value = "1";
-  $("midi-port").onchange = e => { remember("midi.port", e.target.value); updateMidi(); };
-  $("midi-channel").onchange = e => { remember("midi.channel", e.target.value); releaseNotes(); };
+  $("midi-port").onchange = e => { remember("midi.port", e.target.value); player?.panic(); updateMidi(); };
+  $("midi-channel").onchange = e => { remember("midi.channel", e.target.value); player?.panic(); releaseNotes(); };
   $("midi-curve").onchange = e => remember("midi.curve", e.target.value);
   $("midi-connect").onclick = connectMidi;
   if (!navigator.requestMIDIAccess) {
@@ -892,6 +905,19 @@ async function start() {
   buildKeyboard();
   changeOctave(0);
   const d = await apiJson("/api/schema");
+  if (d.performance) {
+    player = performanceKeyboard(d.performance);
+    midi.controller = (cc, value) => {
+      if (cc === 121) $("pedal").checked = false;
+      else {
+        releaseNotes();
+        for (const m of held.keys()) releaseKey(m);
+      }
+      player.send([176, cc, value]);
+    };
+    startMidi();
+    return;
+  }
   schema = Object.fromEntries(d.parameters.map(p => [p.id, p]));
   factory = d.factory;
   LEVEL = d.level; CENTERS = d.centers;

@@ -94,11 +94,8 @@ def exercise(port, token):
     return start, stop, second
 
 
-def check(root, daemon, session_tool):
+def make_bank(root):
     bank = root / 'warm.gbk'
-    session = root / 'session.json'
-    saved = root / 'saved.json'
-    capture = root / 'capture'
     preset = engine.PIANO_RESONANCE_PRESETS[-1]
     params = engine.validate(dict(preset['parameters'], duration=2))
     with patch.object(app, 'BANKS', root):
@@ -107,6 +104,14 @@ def check(root, daemon, session_tool):
                     60, 60, 1, 1, -80, bank)
         if lab.export_status['status'] != 'complete':
             raise RuntimeError(lab.export_status)
+    return bank
+
+
+def check(root, daemon, session_tool):
+    bank = make_bank(root)
+    session = root / 'session.json'
+    saved = root / 'saved.json'
+    capture = root / 'capture'
     create = [session_tool, 'create', session, bank, '48000']
     subprocess.run(create, check=True)
     spec = json.loads(session.read_text())

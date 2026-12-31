@@ -5,7 +5,8 @@ Reviewed 2026-12-30 against [grafite develop at 6ccb30d](https://github.com/graf
 [C11](C11.md) implements explicit provider registration, bank identity and
 offline session replacement. [C12](C12.md) adds opt-in daemon registration,
 native ingress recovery and HTTP stereo capture against the updated
-[C10 pin](C10.md). Device tests remain pending. The original design follows.
+[C10 pin](C10.md). [C13](C13.md) adds a dedicated browser performance
+mode with server-side credentials. Device tests remain pending. The original design follows.
 
 ## Proposed boundary
 

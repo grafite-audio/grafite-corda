@@ -7,6 +7,8 @@ export VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python=${PYTHON:-python3}
 mkdir -p develop/output
 node --check corda_lab/web/app.js
+node --check corda_lab/web/performance.js
+node tests/test_performance.cjs
 "$python" audit/test_preview.py -v
 "$python" audit/preview_scan.py --jobs "${CORDA_JOBS:-2}" \
     > develop/output/preview-scan.tmp
