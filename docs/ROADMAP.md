@@ -17,14 +17,15 @@ moves between planned, implemented and verified states.
 | [C7 acoustics](C7.md) | 15 stereo comparisons, masked C4, attack and spectral measurements | One Yamaha C5, approximate dynamic matching |
 | [C8 voicing](C8.md) | Concert Grand, Warm Grand, partial bands and four-way WAVs | Prescribed hammer pulse, one measured piano |
 | [C9 resonance and controls](C9.md) | Six piano variants and separate native CC120, CC121 and CC123 actions | Instrument-level events. No live host connection |
+| [C10 GRAFITE node](C10.md) | Optional compiled graph, MIDI translation, gain ramp and offline stereo parity | No registry, daemon or browser connection. Bend counted but ignored |
 
 ## Proposed next work
 
-- **Offline GRAFITE adapter.** Implement the optional stereo node
-  described in the [integration review](INTEGRATION.md). Verify event
-  translation, controller distinctions, buffer lifetime and output gain
-  against standalone playback before registering a module.
-- **Host and device qualification.** Plan stopped bank replacement,
+- **Host registration.** Review the instrument descriptor, bank asset
+  identity and session loading before exposing Corda to the daemon.
+  Handle ingress queue failures and preserve the previous graph on
+  failed setup. See the [integration review](INTEGRATION.md).
+- **Host and device qualification.** Verify stopped bank replacement in the host,
   session persistence, routing and performance tests on real hardware.
   Preserve the independent lab and standalone library.
 - **Musical review.** Compare piano and guitar voicing in stereo at

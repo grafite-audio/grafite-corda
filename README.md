@@ -10,7 +10,8 @@ The [polyphonic player](docs/C5.md) adds sample-offset events, sustain,
 damping and bounded voice allocation for impulse banks. Use corda_render
 to audition either bank type as a single note in a WAV file.
 The [sequence renderer](docs/C6.md) creates polyphonic WAVs and measures
-unscaled peaks. Daemon integration is planned.
+unscaled peaks. The [optional GRAFITE node](docs/C10.md) runs Corda
+in an offline stereo graph. Daemon integration is planned.
 
 [Listen to Yamaha C5 and Corda side by side](examples/acoustics/README.md)
 or read the [acoustic comparison](docs/C7.md). Recording credits and

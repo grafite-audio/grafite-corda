@@ -1,8 +1,9 @@
 # GRAFITE integration review
 
 Reviewed 2026-12-30 against [grafite develop at 6ccb30d](https://github.com/grafite-audio/grafite/tree/6ccb30d0bc4e850509d8f7215f1e183e953658a4).
-The proposal below is pending. C6 has no host dependency, adapter,
-session registration, audio device or daemon changes.
+[C10](C10.md) implements the optional offline node against that revision.
+The original design follows. Module registration, session assets,
+device qualification and daemon integration remain pending.
 
 ## Proposed boundary
 

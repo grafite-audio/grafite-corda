@@ -6,14 +6,31 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C9](C9.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C10](C10.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
-3. Listening is paused by request. Continue with the offline GRAFITE
-   adapter. Recheck both develop revisions and pin the host commit.
-   Map the C9 channel controls and verify event offsets, channel
-   filtering, capacity failures and stereo parity before registration.
-   Keep the standalone build independent and report unsupported bend.
+3. Run ./audit/check_grafite.sh with the pinned checkout described in
+   [C10](C10.md). Keep generated files under develop/output/.
+4. Next review the host instrument descriptor, bank asset ownership,
+   startup failure handling and offline session round trip. Recheck
+   both develop revisions before host changes. Listening is paused.
+   Request an interface test once the browser can drive the Corda
+   instrument through the daemon.
+
+## C10 acceptance
+
+- Baseline Corda cb887b8 and GRAFITE 6ccb30d. No host edits.
+  Optional grafite::corda_node, explicit MIDI channel, native C9
+  controls, transactional stopped replacement and bounded translation.
+- Offline suite passed, 14 lab tests including loopback, five standalone
+  native targets and six Release targets with the host. The C10 graph
+  matched standalone stereo samples on three schedules at three rates.
+  Default gain 0.05 kept the low-register stress fixture below unity.
+  Ordinary processing allocation and free probes stayed at zero.
+  The node also passed Debug (-O1) with AddressSanitizer and
+  UndefinedBehaviorSanitizer. The documented example compiled.
+- Remaining limits include native pitch bend, live callback timing,
+  host registry, browser, physical MIDI, other platforms and hosted CI.
 
 ## C9 acceptance
 
