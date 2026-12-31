@@ -60,6 +60,46 @@ class PreviewTests(unittest.TestCase):
             original = m.gain(s.p, 60, bands, bands, s.fs)
             self.assertAlmostEqual(gain / original, model.level / m.LEVEL)
 
+    def test_piano_resonance_exports(self):
+        lab = app.Lab(Candidate)
+        with tempfile.TemporaryDirectory() as directory:
+            for preset in m.PIANO_RESONANCE_PRESETS:
+                name = app.file_name(preset['name'])
+                params = m.validate(preset['parameters'])
+                path = Path(directory) / (name + '.gbk')
+                with self.subTest(name=name), patch.object(
+                        app, 'BANKS', Path(directory)):
+                    lab._export(params, 48000, name, 'string_impulse',
+                                60, 60, 1, 1, -80, path)
+                    self.assertEqual(lab.export_status['status'], 'complete')
+                    bank = Bank(path)
+                    saved = app.read_document(bank.info['configuration'])
+                    self.assertEqual(saved, dict(name=name, parameters=params))
+                    model = Candidate(params)
+                    self.assertEqual(bank.info['body'], app.body(model))
+                    np.testing.assert_array_equal(
+                        bank.read(bank.region(60))[0],
+                        model.string_response(60).astype(np.float32))
+
+    def test_browser_controller_reset(self):
+        code = (app.WEB / 'app.js').read_text()
+        handler = code[code.index('function midiMessage('):
+                       code.index('function updateMidi(')]
+        js = handler + """
+const assert = require("node:assert/strict");
+const midi = {}, pedalBox = {checked: true}, calls = [];
+const $ = id => ({"midi-channel": {value: "2"}, pedal: pedalBox,
+                  midi: {toggleAttribute() {}}})[id];
+function changePedal() { calls.push(pedalBox.checked); }
+function bendNotes(value) { calls.push(value); }
+midiMessage("test", [0xb1, 121, 0]);
+assert.deepEqual(calls, []);
+midiMessage("test", [0xb2, 121, 0]);
+assert.deepEqual(calls, [false, 0]);
+clearTimeout(midi.indicator);
+"""
+        subprocess.run(['node', '-e', js], check=True)
+
     def test_guitar_bank_roundtrip(self):
         lab = app.Lab(Candidate)
         params = m.validate(dict(m._GUITAR, duration=2, force=10))

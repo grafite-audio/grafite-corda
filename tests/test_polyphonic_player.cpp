@@ -94,6 +94,33 @@ void lifecycle(PolyphonicPlayer& player)
           "Panic offset");
 }
 
+void controllers(PolyphonicPlayer& player)
+{
+    std::array<float, 128> l{}, r{};
+    player.reset();
+    constexpr std::array sequence{
+        NoteEvent{0, E::sustain, 0, 127}, NoteEvent{0, E::note_on, 60, 80},
+        NoteEvent{4, E::note_on, 60, 90}, NoteEvent{8, E::all_notes_off},
+        NoteEvent{8, E::note_on, 60, 100}, NoteEvent{12, E::note_off, 60},
+        NoteEvent{24, E::note_on, 61, 110}, NoteEvent{32, E::reset_controllers}
+    };
+    check(player.render(l, r, sequence), "Controller block");
+    check(!player.held(60) && player.held(61), "Key history and controller reset");
+    check(player.note_on(62, 90), "Fill occupied pool");
+    const auto steals = player.steals();
+    check(steals == 1, "Expected one cross-key steal");
+    const std::array stop{NoteEvent{45, E::all_sound_off}};
+    check(player.render(l, r, stop) && !player.active(), "CC120 clears board");
+    check(player.steals() == steals, "CC120 changed statistics");
+    for (std::size_t i = 45; i < l.size(); ++i) {
+        check(l[i] == 0 && r[i] == 0, "CC120 offset");
+    }
+    check(player.note_on(61, 70), "Restart after CC120");
+    player.note_off(61);
+    check(!player.held(61), "CC120 retained pending key");
+    player.reset();
+}
+
 void partitioned(PolyphonicPlayer& player, std::span<float> l, std::span<float> r)
 {
     player.reset();
@@ -129,6 +156,7 @@ try {
     std::vector<float> l(frames), r(frames), a(frames), b(frames);
     tracking = true;
     lifecycle(player);
+    controllers(player);
     check(player.render(l, r, events), "Single block");
     partitioned(player, a, b);
     check(a == l && b == r, "Block partition changed samples");

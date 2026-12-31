@@ -19,6 +19,8 @@ license terms are included with the WAVs.
 [Compare the Yamaha with three piano voicings](examples/voicing/README.md)
 and review the [partial decay analysis](docs/C8.md). Concert Grand and
 Warm Grand are available in the lab alongside the original Grand Piano.
+Each has [Close Unison and Damped Board variants](docs/C9.md).
+The native sequence tool also accepts CC64, CC120, CC121 and CC123.
 
 ## Quick start
 

@@ -105,8 +105,27 @@ frames
         self.assertGreater(audio[221], 0)
         self.assertFalse(audio[882:1323].any())
 
+    def test_channel_controls(self):
+        stats, audio = self.invoke("""frames
+0 cc 64 127
+0 on 60 127
+100 on 61 127
+200 cc 120 0
+300 on 60 127
+400 cc 123 0
+900 cc 121 0
+1500 panic
+""", voices=1)
+        self.assertEqual(stats['steals'], 1)
+        self.assertFalse(audio[200:300].any())
+        level = 0.6 * stats['gain']
+        np.testing.assert_allclose(audio[300:900], level, atol=1.6e-5)
+        expected = level * 0.001 ** (np.arange(600) / 1440)
+        np.testing.assert_allclose(audio[900:], expected, atol=1.6e-5)
+
     def test_invalid_input_never_creates_output(self):
-        for text in ('', 'frames', '0 on 60 127', 'ms\n-1 panic',
+        for text in ('ms\n0 cc 1 0', 'ms\n0 cc 120', 'ms\n0 cc 121 128',
+                     'ms\n0 cc 123 0 x', '', 'frames', '0 on 60 127', 'ms\n-1 panic',
                      'frames\n1 panic\n0 panic', 'ms\n0 on 60',
                      'ms\n0 on 60 128', 'ms\n0 off 65', 'ms\n0 unknown',
                      'ms\n0 on 60 1 x', 'ms\n0 panic', 'ms\n600001 off 60'):

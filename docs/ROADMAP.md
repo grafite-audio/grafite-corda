@@ -16,13 +16,11 @@ moves between planned, implemented and verified states.
 | [C6 audition](C6.md) | Text schedules, polyphonic WAV, peak and RMS analysis, repeated-release protection | Standalone offline playback. Two-pass attenuation is specific to the sequence tool |
 | [C7 acoustics](C7.md) | 15 stereo comparisons, masked C4, attack and spectral measurements | One Yamaha C5, approximate dynamic matching |
 | [C8 voicing](C8.md) | Concert Grand, Warm Grand, partial bands and four-way WAVs | Prescribed hammer pulse, one measured piano |
+| [C9 resonance and controls](C9.md) | Six piano variants and separate native CC120, CC121 and CC123 actions | Instrument-level events. No live host connection |
 
 ## Proposed next work
 
-- **Piano voicing.** Collect listening feedback on both new presets.
-  Test adjacent keys for partial suppression and study fundamental
-  decay separately from attack. Validate against another instrument.
-- **Deferred offline GRAFITE adapter.** Implement the optional stereo node
+- **Offline GRAFITE adapter.** Implement the optional stereo node
   described in the [integration review](INTEGRATION.md). Verify event
   translation, controller distinctions, buffer lifetime and output gain
   against standalone playback before registering a module.

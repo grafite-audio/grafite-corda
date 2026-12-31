@@ -723,7 +723,11 @@ function midiMessage(port, [s, a, b]) {
   } else if (kind === 0xb0) {
     if (a === 64 && pedal() !== b >= 64) { $("pedal").checked = b >= 64; changePedal(); }
     else if (a === 120) { releaseNotes(); silence(); }
-    else if (a === 123) releaseNotes();
+    else if (a === 121) {
+      $("pedal").checked = false;
+      changePedal();
+      bendNotes(0);
+    } else if (a === 123) releaseNotes();
   } else if (kind === 0xe0) bendNotes(((b << 7 | a) - 8192) / 8192 * 200);
 }
 function updateMidi() {

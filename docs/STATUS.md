@@ -6,15 +6,31 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C8](C8.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C9](C9.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
-3. Compare the [four-way sequences](../examples/voicing/README.md),
-   starting with C4-076 and C4-076-body. Record preferences by register.
-   Check the fifth partial around C4 and the fundamental decay at A4
-   before changing losses. Reproduce with python3 -B audit/voicing.py.
-4. The optional GRAFITE adapter is deferred. Recheck both develop
-   revisions before implementing the integration review.
+3. Listening is paused by request. Continue with the offline GRAFITE
+   adapter. Recheck both develop revisions and pin the host commit.
+   Map the C9 channel controls and verify event offsets, channel
+   filtering, capacity failures and stereo parity before registration.
+   Keep the standalone build independent and report unsupported bend.
+
+## C9 acceptance
+
+- Baseline 884fac3. The listener preferred F and G to exact unison B,
+  which faded too quickly compared with their own piano. Preserve both
+  choices on all three grand voicings. Original entries remain available.
+- Added Close Unison and Damped Board, native channel controls and
+  sequence CC parsing. Web MIDI CC121 resets pedal and bend.
+  No host, main branch or bank format changes.
+- Offline regression and git diff --check passed.
+- Engine 3 preview scan passed for 14 presets at three rates. All six
+  new GBK exports matched the model. The expanded seven preview tests
+  ran separately, including Node checks. All 14 lab tests including
+  loopback and five native targets in both Release and Debug with
+  AddressSanitizer and UndefinedBehaviorSanitizer passed.
+- Browser playback, physical MIDI, hardware audio and hosted CI were
+  not tested. No new listening session or WAV fixtures.
 
 ## C8 acceptance
 

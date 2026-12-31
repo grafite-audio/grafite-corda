@@ -13,6 +13,10 @@ printed by each server. The default port is 8765. If occupied, the server
 tries a free port. Press Ctrl+C in the terminal to stop it. Reload the
 page after upgrading the lab so the browser uses the current API.
 
+The Factory menu includes Close Unison and Damped Board variants of
+Grand Piano, Concert Grand and Warm Grand. Both reduce string detuning.
+Damped Board also reduces modal Q. See [C9](../docs/C9.md).
+
 ## Play and edit
 
 1. Choose a factory preset and click the page to enable audio. Keys become
@@ -21,6 +25,7 @@ page after upgrading the lab so the browser uses the current API.
    Hold Space for sustain. Use Panic to stop hanging notes.
 3. For Web MIDI, grant access, select an input and channel, and choose a
    velocity curve. Note messages, sustain and pitch bend are supported.
+   CC121 releases the pedal and centers bend without releasing held keys.
 4. Drag a knob vertically. Shift gives finer control. Double-click resets
    the value. Compare edits with A/B, undo and redo. Structural changes
    rebuild responses. Live controls affect playback without a rebuild.

@@ -66,6 +66,16 @@ std::vector<NoteEvent> read_events(const char* path, const SampleBank& bank)
                 input >> value;
                 event.type = EventType::sustain;
                 event.value = integer(value);
+            } else if (action == "cc") {
+                input >> key >> value;
+                switch (integer(key)) {
+                case 64: event.type = EventType::sustain; break;
+                case 120: event.type = EventType::all_sound_off; break;
+                case 121: event.type = EventType::reset_controllers; break;
+                case 123: event.type = EventType::all_notes_off; break;
+                default: throw std::invalid_argument("Unsupported controller");
+                }
+                event.value = integer(value);
             } else if (action == "panic") {
                 event.type = EventType::panic;
             } else {
@@ -110,6 +120,9 @@ public:
                 break;
             case EventType::note_off: player_.note_off(e.note); break;
             case EventType::sustain: player_.sustain(e.value >= 64); break;
+            case EventType::all_sound_off: player_.all_sound_off(); break;
+            case EventType::reset_controllers: player_.reset_controllers(); break;
+            case EventType::all_notes_off: player_.all_notes_off(); break;
             case EventType::panic:
                 steals_ += player_.steals();
                 player_.reset();

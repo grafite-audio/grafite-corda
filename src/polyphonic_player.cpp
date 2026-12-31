@@ -145,8 +145,23 @@ void PolyphonicPlayer::note_off(int note) noexcept
     }
     for (auto& s : slots_) {
         if (s.voice.active() && s.note == note && s.state == State::held) {
-            s.state = pedal_ || note >= bank_.excitation().undamped_from
-                    ? State::sustained : State::releasing;
+            release(s);
+        }
+    }
+}
+
+void PolyphonicPlayer::release(Slot& slot) noexcept
+{
+    slot.state = pedal_ || slot.note >= bank_.excitation().undamped_from
+               ? State::sustained : State::releasing;
+}
+
+void PolyphonicPlayer::all_notes_off() noexcept
+{
+    pending_.fill(0);
+    for (auto& slot : slots_) {
+        if (slot.voice.active() && slot.state == State::held) {
+            release(slot);
         }
     }
 }
@@ -163,15 +178,21 @@ void PolyphonicPlayer::sustain(bool down) noexcept
     }
 }
 
-void PolyphonicPlayer::reset() noexcept
+void PolyphonicPlayer::all_sound_off() noexcept
 {
     for (auto& s : slots_) {
         s = {};
     }
     pending_.fill(0);
     board_.reset();
+    age_ = 0;
+}
+
+void PolyphonicPlayer::reset() noexcept
+{
+    all_sound_off();
     pedal_ = false;
-    age_ = steals_ = 0;
+    steals_ = 0;
 }
 
 void PolyphonicPlayer::process(std::span<float> left, std::span<float> right) noexcept
@@ -247,6 +268,9 @@ bool PolyphonicPlayer::render(std::span<float> left, std::span<float> right,
             break;
         case EventType::sustain:
         case EventType::panic:
+        case EventType::all_sound_off:
+        case EventType::reset_controllers:
+        case EventType::all_notes_off:
             break;
         default:
             return false;
@@ -260,6 +284,9 @@ bool PolyphonicPlayer::render(std::span<float> left, std::span<float> right,
         case EventType::note_on: note_on(e.note, e.value); break;
         case EventType::note_off: note_off(e.note); break;
         case EventType::sustain: sustain(e.value >= 64); break;
+        case EventType::all_sound_off: all_sound_off(); break;
+        case EventType::reset_controllers: reset_controllers(); break;
+        case EventType::all_notes_off: all_notes_off(); break;
         case EventType::panic: reset(); break;
         }
         last = e.offset;

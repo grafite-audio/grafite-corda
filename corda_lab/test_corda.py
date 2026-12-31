@@ -149,11 +149,17 @@ class ApplicationTests(unittest.TestCase):
 
     def test_piano_voicings(self):
         presets = self.call('/api/schema')['factory']
-        self.assertEqual(presets[:-2], engine.FACTORY_PRESETS)
-        self.assertEqual([p['name'] for p in presets[-2:]],
-                         ['Concert Grand', 'Warm Grand'])
-        for preset in presets[-2:]:
-            engine.validate(preset['parameters'])
+        original = engine.FACTORY_PRESETS + engine.PIANO_VOICINGS
+        self.assertEqual(presets[:len(original)], original)
+        variants = presets[len(original):]
+        self.assertEqual(len(variants), 6)
+        for i, variant in enumerate(variants):
+            base = [original[0], original[6], original[7]][i // 2]
+            label, q = [('Close Unison', 35), ('Damped Board', 24)][i % 2]
+            self.assertEqual(variant['name'], base['name'] + ' - ' + label)
+            expected = engine.validate(base['parameters'])
+            expected.update(detuning=0.35, board_q=q)
+            self.assertEqual(engine.validate(variant['parameters']), expected)
 
     def test_prepare_play_and_analyze(self):
         params = {'duration': 2}

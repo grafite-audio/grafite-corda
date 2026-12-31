@@ -143,7 +143,15 @@ PIANO_VOICINGS = [
         bass_contact=6, treble_contact=0.24, shape=1.5, dynamics=1.28,
         bass_position=0.215, treble_position=0.115)},
 ]
-LAB_PRESETS = FACTORY_PRESETS + PIANO_VOICINGS
+# C9 combines the two selected resonance settings with each grand.
+# Copy parameter overrides so the original voicings stay independent.
+PIANO_RESONANCE_PRESETS = [
+    dict(name=f"{voice['name']} - {label}",
+         parameters=dict(voice['parameters'], detuning=0.35, board_q=q))
+    for voice in (FACTORY_PRESETS[0], *PIANO_VOICINGS)
+    for label, q in (('Close Unison', 35), ('Damped Board', 24))
+]
+LAB_PRESETS = FACTORY_PRESETS + PIANO_VOICINGS + PIANO_RESONANCE_PRESETS
 
 
 def validate(parameters):

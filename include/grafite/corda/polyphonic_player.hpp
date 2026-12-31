@@ -7,13 +7,16 @@
 
 namespace grafite::corda {
 
-enum class EventType { note_on, note_off, sustain, panic };
+enum class EventType {
+    note_on, note_off, sustain, panic,
+    all_sound_off, reset_controllers, all_notes_off
+};
 
 struct NoteEvent {
     std::size_t offset;
     EventType type;
     int note{};
-    int value{};  // Velocity or CC64 value
+    int value{};  // Velocity or controller value
 };
 
 /// Owns its impulse bank, prepared velocity cache, voices and shared board.
@@ -35,6 +38,12 @@ public:
     bool note_on(int note, int velocity) noexcept;
     void note_off(int note) noexcept;
     void sustain(bool down) noexcept;
+    /// CC120 silences the board and voices but preserves pedal and statistics.
+    void all_sound_off() noexcept;
+    /// CC121 restores the only supported continuous controller (CC64).
+    void reset_controllers() noexcept { sustain(false); }
+    /// CC123 releases every key, respecting sustain and undamped strings.
+    void all_notes_off() noexcept;
     void reset() noexcept;
 
     /// Overwrite disjoint stereo buffers. Events must be ordered within
@@ -54,6 +63,7 @@ private:
         std::size_t fade_left{};
     };
 
+    void release(Slot& slot) noexcept;
     void process(std::span<float> left, std::span<float> right) noexcept;
     const PreparedStrike* find(int note, int velocity) const noexcept;
 

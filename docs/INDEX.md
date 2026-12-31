@@ -3,6 +3,7 @@
 Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
 
 - [Implemented features and planned work](ROADMAP.md)
+- [C9 piano resonance and channel controls](C9.md)
 - [C8 piano voicing](C8.md) and [listening set](../examples/voicing/README.md)
 - [C7 acoustic analysis](C7.md) and [listening set](../examples/acoustics/README.md)
 - [GRAFITE integration review](INTEGRATION.md)
