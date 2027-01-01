@@ -6,7 +6,7 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C16](C16.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C17](C17.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
@@ -18,6 +18,26 @@ Work on develop. Keep main unchanged until explicit consolidation.
    [volume trial](C14.md) and record the preferred level, chord dynamics
    and CC7 behavior. Compare Web MIDI with direct MIDI at matched gain.
    Treat the subtractive synth as a separate calibration task.
+
+## C17 instrument selection
+
+- Baseline Corda c7d3bdb, GRAFITE 1d4f0fc. Corda changes only.
+  [C17](C17.md) documents the picker, saved preference, stop and
+  restart behavior, default level and direct launch.
+- Five native tests, seven GRAFITE tests and the offline daemon gate
+  passed. A separate probe prepared both 88-key factory banks and
+  started each with the real null host without listening. The probe
+  used a simulated bridge. The selected ID survived a new picker.
+- Full offline regression suite and both whitespace checks passed.
+  Four focused in-memory HTTP tests and the three Node suites passed
+  after the final picker adjustments.
+  Loopback binding was denied for the seven lab HTTP tests and six
+  Performance tests, including the new selector lifecycle test.
+  No live browser, CoreAudio, physical controller or hosted CI claim.
+- Next: run the full daemon gate with loopback and verify both banks
+  using [C15](C15.md) at matched volume. Keep the hardware CC7 and
+  latency checks separate. Assess availability of measured output
+  levels before designing the meter.
 
 ## C16 stopped bank replacement
 

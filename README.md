@@ -16,7 +16,8 @@ registers corda.instrument and prepares saved sessions with external
 GBK files. [Replace a bank](docs/C16.md) in a stopped session while
 keeping the stored settings. The [optional daemon build](docs/C12.md) accepts native MIDI
 and authenticated HTTP v2 commands. Launch the [performance keyboard](docs/C13.md)
-to play a prepared bank through grafited from the browser.
+and [choose an instrument](docs/C17.md) from the browser. Warm Grand
+and Guitar are prepared on demand. You can also play local Lab exports.
 [Performance volume](docs/C14.md) starts 20 dB higher than C13.
 Lower the monitoring level before the first note.
 [Audition notes and a chord](docs/C15.md) without a MIDI controller.

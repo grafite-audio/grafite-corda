@@ -10,6 +10,8 @@ node --check corda_lab/web/app.js
 node --check corda_lab/web/performance.js
 node tests/test_performance.cjs
 node tests/test_audition.cjs
+node tests/test_picker.cjs
+"$python" audit/test_picker.py -v
 "$python" audit/test_preview.py -v
 "$python" audit/preview_scan.py --jobs "${CORDA_JOBS:-2}" \
     > develop/output/preview-scan.tmp

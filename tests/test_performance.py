@@ -14,12 +14,14 @@ import perform
 import performance
 
 
-class PerformanceTests(unittest.TestCase):
+class BridgeTests(unittest.TestCase):
 
     def setUp(self):
         folder = tempfile.TemporaryDirectory(dir=ROOT / 'develop/output')
         self.addCleanup(folder.cleanup)
-        session = perform.instrument(make_bank(Path(folder.name)), 'null', 0)
+        self.root = Path(folder.name)
+        bank = self.prepare_bank()
+        session = perform.instrument(bank, 'null', 0)
         self.server, self.host = session.__enter__()
         self.addCleanup(session.__exit__, None, None, None)
         self.bridge = self.server.RequestHandlerClass.performance
@@ -48,6 +50,39 @@ class PerformanceTests(unittest.TestCase):
             return result
         finally:
             connection.close()
+
+
+class SelectionTests(BridgeTests):
+    def prepare_bank(self):
+        make_bank(self.root)
+        override = patch.object(perform.app, 'BANKS', self.root)
+        override.start()
+        self.addCleanup(override.stop)
+        return None
+
+    def test_select_and_restart(self):
+        self.bridge.preference = self.root / 'preference.txt'
+        item = self.send()['performance']['banks'][-1]
+        self.send('load', id=item['id'])
+        active = self.send()['performance']
+        first = self.bridge.host
+        owner = self.send('connect', instance=active['instance'])['owner']
+        self.send('play', owner=owner, sequence=1, messages=[[144, 60, 86]])
+        self.send('stop', 400, owner='other')
+        self.assertIsNone(first.poll())
+        self.send('stop', owner=owner)
+        self.assertIsNotNone(first.poll())
+        self.assertEqual(self.send()['performance']['selected'], item['id'])
+        self.send('load', id=item['id'])
+        self.send('connect', 400, instance=active['instance'])
+        current = self.send()['performance']
+        owner = self.send('connect', instance=current['instance'])['owner']
+        self.send('stop', owner=owner)
+
+
+class PerformanceTests(BridgeTests):
+    def prepare_bank(self):
+        return make_bank(self.root)
 
     def test_owner_release_and_idle_rotation(self):
         info = self.send()['performance']

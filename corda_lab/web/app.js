@@ -905,6 +905,7 @@ async function start() {
   buildKeyboard();
   changeOctave(0);
   const d = await apiJson("/api/schema");
+  if (d.performance?.banks) return chooseBank(d.performance);
   if (d.performance) {
     player = performanceKeyboard(d.performance);
     midi.controller = (cc, value) => {

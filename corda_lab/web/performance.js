@@ -1,11 +1,78 @@
 "use strict";
 
+function bankSummary(item) {
+  const range = noteName(item.low) + (item.high === item.low ? "" : "–" + noteName(item.high));
+  const keys = item.keys === 1 ? "1 key" : item.keys + " keys";
+  const regions = item.regions === 1 ? "1 region" : item.regions + " regions";
+  return [range, keys, regions, "48 kHz"].join("  ·  ");
+}
+
+function chooseBank(info) {
+  document.body.classList.add("performance", "choosing");
+  document.title = "Corda | Instruments";
+  document.querySelector(".identity h1 span").textContent = "Performance";
+  $("bank-picker").hidden = false;
+  $("picker-engine").textContent = info.backend === "null" ? "Silent test" : info.backend;
+  setStatus("Stopped", "waiting");
+  const list = $("bank-list"), load = $("load-bank"), refresh = $("refresh-banks");
+  for (const item of info.banks) list.append(new Option(item.name + " · " + item.source, item.id));
+  list.value = info.selected;
+  list.onchange = () => {
+    const item = info.banks.find(row => row.id === list.value);
+    $("bank-summary").textContent = bankSummary(item);
+    $("bank-hint").textContent = item.prepare
+      ? "First use prepares this instrument locally. This may take a moment."
+      : "The bank will be verified before playback starts.";
+    notify();
+  };
+  list.onchange();
+  $("bank-warning").textContent = [
+    info.missing ? "Previous bank unavailable. Warm Grand selected." : "",
+    info.skipped ? info.skipped + " incompatible or unreadable file(s) skipped. Export 48 kHz impulse banks from Lab." : ""
+  ].filter(Boolean).join(" ");
+  refresh.onclick = () => location.reload();
+  load.onclick = async () => {
+    load.disabled = list.disabled = refresh.disabled = true;
+    setStatus("Loading…", "waiting");
+    notify("Preparing instrument…");
+    try {
+      await apiJson("/api/performance", {action: "load", id: list.value});
+      location.reload();
+    } catch (e) {
+      load.disabled = list.disabled = refresh.disabled = false;
+      setStatus("Stopped", "error");
+      notify(e.message, "error");
+    }
+  };
+}
+
 // Keep one request in flight. Batch chords and never replay uncertain notes.
 function performanceKeyboard(info) {
   const endpoint = "/api/performance";
   let owner = null, sequence, busy = false, pending = [], reset = false;
   const connect = $("connect-player");
   const level = $("output-level");
+  const stop = $("stop-bank");
+  if (info.instance) {
+    stop.hidden = false;
+    $("active-bank").hidden = false;
+    $("active-bank").textContent = bankSummary(info.details);
+    stop.onclick = async () => {
+      if (!owner) return;
+      const session = owner;
+      owner = null;
+      pending = [];
+      clear();
+      stop.disabled = true;
+      setStatus("Stopping…", "waiting");
+      try {
+        await apiJson(endpoint, {action: "stop", owner: session});
+        location.reload();
+      } catch (e) {
+        disconnect(e.message);
+      }
+    };
+  }
   let nextGain = null;
   const probes = {bass: [36], middle: [60], high: [84],
     chord: [36, 43, 48, 52, 55, 60]};
@@ -80,6 +147,7 @@ function performanceKeyboard(info) {
     }
     owner = null;
     nextGain = null;
+    stop.disabled = true;
     enableTrials(false);
     level.disabled = $("unity").disabled = true;
     clear();
@@ -127,15 +195,16 @@ function performanceKeyboard(info) {
   async function open() {
     connect.disabled = true;
     try {
-      const result = await apiJson(endpoint, {action: "connect"}, AbortSignal.timeout(2500));
+      const result = await apiJson(endpoint, {action: "connect", instance: info.instance}, AbortSignal.timeout(2500));
       owner = result.owner;
       showLevel(result.gain > 0 ? Math.round(20 * Math.log10(result.gain)) : -49);
+      stop.disabled = false;
       enableTrials(true);
       level.disabled = $("unity").disabled = false;
       sequence = 1;
       connect.hidden = true;
       setStatus("Connected", "ready");
-      notify();
+      notify(info.details?.unsaved ? "Could not remember the selected bank." : "");
       clear();
     } catch (e) {
       disconnect(e.message);
@@ -158,7 +227,7 @@ function performanceKeyboard(info) {
   $("pedal").onchange = changePedal;
   $("oct-down").onclick = () => changeOctave(-1);
   $("oct-up").onclick = () => changeOctave(1);
-  connect.onclick = open;
+  connect.onclick = info.instance ? () => location.reload() : open;
   for (const key of keys.values()) key.classList.remove("waiting");
   addEventListener("pagehide", () => disconnect("Reconnect to play."));
   addEventListener("blur", panic);

@@ -103,8 +103,22 @@
     </div>
   </main>
 
+  <section id="bank-picker" hidden aria-labelledby="picker-heading">
+    <p id="picker-engine"></p>
+    <h2 id="picker-heading">Choose an instrument</h2>
+    <label for="bank-list">Sound bank</label>
+    <select id="bank-list"></select>
+    <p id="bank-summary" aria-live="polite"></p>
+    <p id="bank-hint"></p>
+    <div class="bank-actions">
+      <button id="load-bank" class="primary" type="button">Load instrument</button>
+      <button id="refresh-banks" type="button">Refresh list</button>
+    </div>
+    <p id="bank-warning" role="status"></p>
+  </section>
   <section id="player" hidden aria-label="Performance">
-    <div><p id="backend"></p><h2 id="bank-name"></h2></div>
+    <div><p id="backend"></p><h2 id="bank-name"></h2>
+      <p id="active-bank" hidden></p></div>
     <div id="notes" aria-label="Held notes">—</div>
     <div class="playing">
       <label class="volume-strip">Volume
@@ -114,6 +128,7 @@
       <button id="unity" type="button" disabled title="Set output gain to unity">0 dB</button>
       <label>Velocity <input id="velocity" type="range" min="1" max="127" value="86">
         <output id="strength" for="velocity"></output></label>
+      <button id="stop-bank" type="button" disabled hidden>Stop &amp; change instrument</button>
       <button id="connect-player" class="primary" hidden>Reconnect</button>
     </div>
     <div class="playing audition" role="group" aria-label="Audition at current velocity">

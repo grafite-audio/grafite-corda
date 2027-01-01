@@ -35,12 +35,19 @@ default prepared bank. Listening and physical controller checks remain open.
 a new definition. Verified with the real null host, no HTTP or devices.
 The Performance launcher still creates temporary sessions.
 
+## C17 instrument selection
+
+[Performance selection](C17.md) adds two on-demand factory banks, Lab
+export discovery, a remembered choice and an owner-controlled stop and
+restart. Direct --bank launches remain available. Full loopback and
+manual browser checks are pending.
+
 ## Proposed next work
 
 - **Performance controls and device qualification.** Confirm the new
   level on Mac speakers, assess peak reduction and compare Web MIDI
   with direct native MIDI at matched levels. Measure latency. Consider
-  bank selection, an output meter and voicing controls with clear
+  an output meter and voicing controls with clear
   distinctions between live changes and bank preparation.
 - **Host and device qualification.** Verify routing and performance on
   real hardware after the offline session round trip.

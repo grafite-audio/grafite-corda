@@ -12,38 +12,23 @@ import tempfile
 import webbrowser
 
 from bank import Bank
+from bank_picker import Picker
 import corda_app as app
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / 'develop/output'
 
 
-def default_bank():
-    from candidate import Candidate
-    import engine
-
-    target = OUTPUT / 'warm-damped.gbk'
-    if not target.exists():
-        preset = engine.PIANO_RESONANCE_PRESETS[-1]
-        print('Preparing 88 keys for the first launch…', flush=True)
-        lab = app.Lab(Candidate)
-        lab._export(engine.validate(preset['parameters']), 48000,
-                    preset['name'], 'string_impulse',
-                    21, 108, 1, 1, -80, target)
-        if lab.export_status['status'] != 'complete':
-            raise RuntimeError(lab.export_status)
-    return target
-
-
 @contextmanager
-def instrument(bank, backend, port):
+def running(bank, backend):
     from performance import Performance, connect
 
     tool = OUTPUT / 'grafite-node/corda_session'
     daemon = OUTPUT / 'daemon/grafited'
     with tempfile.TemporaryDirectory(dir=OUTPUT) as folder:
         session = Path(folder) / 'performance.json'
-        subprocess.run([tool, 'performance', session, bank, '48000'], check=True)
+        subprocess.run([tool, 'performance', session, bank, '48000'],
+                       check=True)
         name = Bank(bank).info['name']
         command = [daemon, f'--session={session}', f'--corda-bank={bank}',
                    f'--backend={backend}', '--no-midi', '--listen=0']
@@ -54,8 +39,7 @@ def instrument(bank, backend, port):
             try:
                 bridge = Performance(connect(host), name, host.terminate)
                 try:
-                    with app.create_server(port, bridge=bridge) as server:
-                        yield server, host
+                    yield bridge, host
                 finally:
                     bridge.close()
             finally:
@@ -64,6 +48,21 @@ def instrument(bank, backend, port):
                     host.wait(timeout=5)
                 except subprocess.TimeoutExpired:
                     host.kill()
+
+
+@contextmanager
+def instrument(bank, backend, port):
+    if bank is not None:
+        with running(bank, backend) as (bridge, host):
+            with app.create_server(port, bridge=bridge) as server:
+                yield server, host
+        return
+    picker = Picker(OUTPUT, backend, running)
+    try:
+        with app.create_server(port, bridge=picker) as server:
+            yield server, None
+    finally:
+        picker.close()
 
 
 def main():
@@ -85,7 +84,7 @@ def main():
 
     signal.signal(signal.SIGTERM, stop)
     try:
-        bank = args.bank.resolve() if args.bank else default_bank()
+        bank = args.bank.resolve() if args.bank else None
         with instrument(bank, args.backend, args.port) as (server, host):
             address = 'http://127.0.0.1:%d/' % server.server_port
             print(f'Corda performance at {address}  Ctrl+C to stop.',
@@ -93,7 +92,7 @@ def main():
             if not args.no_browser:
                 webbrowser.open(address)
             server.timeout = 0.25
-            while host.poll() is None:
+            while host is None or host.poll() is None:
                 server.handle_request()
             raise RuntimeError('Daemon stopped. Restart the launcher.')
     except KeyboardInterrupt:
