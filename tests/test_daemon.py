@@ -94,9 +94,10 @@ def exercise(port, token):
     return start, stop, second
 
 
-def make_bank(root):
-    bank = root / 'warm.gbk'
-    preset = engine.PIANO_RESONANCE_PRESETS[-1]
+def make_bank(root, name='warm.gbk', preset=None):
+    bank = root / name
+    if preset is None:
+        preset = engine.PIANO_RESONANCE_PRESETS[-1]
     params = engine.validate(dict(preset['parameters'], duration=2))
     with patch.object(app, 'BANKS', root):
         lab = app.Lab(Candidate)

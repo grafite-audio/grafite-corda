@@ -1,4 +1,4 @@
-// GRAFITE Corda - Create and check offline instrument sessions
+// GRAFITE Corda - Create, rebind and check offline instrument sessions
 // SPDX-License-Identifier: LGPL-2.1-only
 
 #include <grafite/corda/session.hpp>
@@ -14,21 +14,37 @@ try {
     const std::string_view command = argc > 1 ? argv[1] : "";
     const bool performance = command == "performance";
     const bool create = (command == "create" || performance) && argc == 5;
-    if (!create && !(command == "check" && argc >= 4)) {
+    const bool rebind = command == "rebind" && argc == 6;
+    if (!create && !rebind && !(command == "check" && argc >= 4)) {
         throw std::invalid_argument(
-            "Usage: corda_session create|performance SESSION BANK RATE | check SESSION BANK [BANK...]");
+            "Usage: corda_session create|performance SESSION BANK RATE | "
+            "check SESSION BANK [BANK...] | rebind SOURCE OUTPUT CURRENT_BANK NEW_BANK");
     }
-    const std::filesystem::path target = argv[2];
-    if (create && std::filesystem::exists(std::filesystem::symlink_status(target))) {
+    const std::filesystem::path target = argv[rebind ? 3 : 2];
+    if ((create || rebind) && std::filesystem::exists(std::filesystem::symlink_status(target))) {
         throw std::invalid_argument("Session target already exists");
     }
-    std::vector<std::filesystem::path> paths;
-    for (int i = 3; i < (create ? 4 : argc); ++i) paths.emplace_back(argv[i]);
+    session::ModuleCatalog source;
     session::ModuleCatalog catalog;
     session::register_builtin_provider(catalog);
-    const auto ids = corda::register_provider(catalog, paths);
     corda::SessionSlot slot;
-    if (create) {
+    std::vector<std::filesystem::path> paths;
+    for (int i = rebind ? 5 : 3; i < (create ? 4 : argc); ++i) {
+        paths.emplace_back(argv[i]);
+    }
+    const auto ids = corda::register_provider(catalog, paths);
+    if (rebind) {
+        // Resolve the original against the current bank alone. A reversed
+        // pair of arguments must never silently select the wrong source.
+        session::register_builtin_provider(source);
+        const auto original = corda::register_provider(source, {argv[4]});
+        if (original.front() == ids.front()) {
+            throw std::invalid_argument("Replacement has the same bank identity");
+        }
+        slot.open(source, argv[2]);
+        slot.replace_bank(catalog, ids.front());
+        slot.save(target);
+    } else if (create) {
         const std::string_view text = argv[4];
         int rate{};
         const auto end = text.data() + text.size();

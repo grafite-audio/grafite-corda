@@ -52,6 +52,10 @@ Audio render(SessionSlot& slot, const session::ModuleCatalog& catalog,
     runtime::RuntimeSession<Driver> run(host, std::make_unique<Driver>());
     run.start();
     reject([&] { slot.replace(catalog, next); });
+    reject([&] {
+        slot.replace_bank(catalog, std::get<std::string>(
+            next.graphs.front().modules.front().config.at("bank")));
+    });
     Audio result{};
     std::array<AudioBufferView, 1> outputs{AudioBufferView(result.data(), 2, 512, 512)};
     host.processor().process({}, outputs, 512);
@@ -74,6 +78,7 @@ void test(const std::filesystem::path& bank, const std::filesystem::path& other,
     auto definition = instrument_session(ids[0], {48000, 512, 64}, 2, 4, 0.25);
     SessionSlot slot;
     reject([&] { (void)slot.current(); });
+    reject([&] { slot.replace_bank(catalog, ids[1]); });
     slot.replace(catalog, definition);
     slot.save(file);
     const auto first = render(slot, catalog, definition);
@@ -116,11 +121,24 @@ void test(const std::filesystem::path& bank, const std::filesystem::path& other,
     reject([&] { slot.open(catalog, file); });
     std::filesystem::copy_file(other, moved, std::filesystem::copy_options::overwrite_existing);
     reject([&] { slot.open(relocated, file); });
+    reject([&] { slot.replace_bank(relocated, "unregistered"); });
+    reject([&] { slot.replace_bank(relocated, ids[0]); });
     check(&slot.current() == retained, "Replacement discarded previous session");
     check(render(slot, relocated, definition) == first, "Rollback or round trip failed");
     auto changed = instrument_session(ids[1], {48000, 512, 64}, 2, 4, 0.25);
-    slot.replace(relocated, changed);
-    check(render(slot, relocated, changed) != first, "New bank ignored");
+    slot.replace_bank(relocated, ids[1]);
+    const auto second = render(slot, relocated, changed);
+    check(second != first, "New bank ignored");
+    const auto saved = file.parent_path() / "changed.json";
+    slot.save(saved);
+    SessionSlot reopened;
+    reopened.open(relocated, saved);
+    check(render(reopened, relocated, changed) == second, "New bank not persisted");
+    PolyphonicPlayer guitar(SampleBank::load(other, 48000), 4);
+    check(guitar.render(std::span(reference).first(512), std::span(reference).last(512),
+                        events), "Replacement reference render");
+    for (auto& sample : reference) sample *= 0.25f;
+    check(second == reference, "Replacement changed channel, timing or gain");
 }
 }  // namespace
 

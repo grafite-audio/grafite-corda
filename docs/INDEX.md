@@ -3,6 +3,7 @@
 Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
 
 - [Implemented features and planned work](ROADMAP.md)
+- [C16 stopped bank replacement and persistence](C16.md)
 - [C15 audition without a controller](C15.md)
 - [C14 performance volume and peak protection](C14.md)
 - [C13 browser performance](C13.md)

@@ -29,6 +29,12 @@ moves between planned, implemented and verified states.
 chord and velocity presets. Offline strike dynamics are verified on the
 default prepared bank. Listening and physical controller checks remain open.
 
+## C16 stopped bank replacement
+
+[Single-instrument rebinding](C16.md) preserves saved configuration in
+a new definition. Verified with the real null host, no HTTP or devices.
+The Performance launcher still creates temporary sessions.
+
 ## Proposed next work
 
 - **Performance controls and device qualification.** Confirm the new
@@ -36,8 +42,8 @@ default prepared bank. Listening and physical controller checks remain open.
   with direct native MIDI at matched levels. Measure latency. Consider
   bank selection, an output meter and voicing controls with clear
   distinctions between live changes and bank preparation.
-- **Host and device qualification.** Verify stopped bank replacement in the host,
-  session persistence, routing and performance tests on real hardware.
+- **Host and device qualification.** Verify routing and performance on
+  real hardware after the offline session round trip.
   Preserve the independent lab and standalone library.
 - **Musical review.** Compare piano and guitar voicing in stereo at
   matched levels, test string spacing, review high-register brightness

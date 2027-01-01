@@ -6,17 +6,35 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C15](C15.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C16](C16.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
-   described in [C10](C10.md). Keep generated files under develop/output/.
+   described in [C10](C10.md). Append --offline when loopback is
+   unavailable. Keep generated files under develop/output/.
 4. With the prepared default bank run `python3 -B audit/check_audition.py`.
    Lower the monitoring level before starting CoreAudio. Try the
    [audition panel](C15.md) without MIDI. When available repeat the
    [volume trial](C14.md) and record the preferred level, chord dynamics
    and CC7 behavior. Compare Web MIDI with direct MIDI at matched gain.
    Treat the subtractive synth as a separate calibration task.
+
+## C16 stopped bank replacement
+
+- Baseline Corda d5854a2, GRAFITE 1d4f0fc. Corda changes only.
+  [C16](C16.md) covers the single-instrument API and rebind command.
+- Full offline suite, five standalone tests, seven GRAFITE tests and
+  working tree and staged whitespace checks passed. The real
+  grafited null backend passed the offline gate with gain 0.375,
+  rejection of the old binding, relocation and a return to the piano.
+  A separate 88-key Warm Grand - Damped Board and Guitar round trip
+  preserved the graph and made the default 0.5 gain explicit on save.
+- Loopback binding was denied for the seven lab HTTP tests and the
+  daemon HTTP capture. Browser, physical MIDI, CoreAudio and hosted CI
+  remain unverified. C14 listening and controller checks remain open.
+- Next: offer local selection of prepared banks before Performance
+  playback. Keep paths under control of the launcher. Preserve the
+  existing default and avoid replacing an active audio graph.
 
 ## C15 controller-free audition
 

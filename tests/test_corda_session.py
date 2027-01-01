@@ -1,6 +1,7 @@
 """Exercise the catalog, session codec and CLI with real GBK files."""
 
 import hashlib
+import json
 from pathlib import Path
 import struct
 import subprocess
@@ -59,6 +60,39 @@ def check(root):
     invoke('check', target, corrupt, reject=True)
     if target.read_text() != saved:
         raise AssertionError('Session changed during validation')
+    damaged = root / 'damaged.gbk'
+    raw = bytearray(guitar.read_bytes())
+    raw[64] ^= 1
+    damaged.write_bytes(raw)
+    for mode in ('create', 'performance'):
+        source = root / f'{mode}.json'
+        output = root / f'{mode}-guitar.json'
+        invoke(mode, source, warm, '48000')
+        spec = json.loads(source.read_text())
+        spec['label'] = 'Custom settings'
+        modules = spec['graphs'][0]['modules']
+        modules[0]['config'].update(channel=3, voices=7, gain=0.25)
+        if mode == 'performance':
+            spec['parameter_state'] = [
+                dict(graph='instrument', input='level',
+                     parameter='gain', value=0.375)]
+        original = json.dumps(spec)
+        source.write_text(original)
+        for old, new in ((guitar, warm), (warm, warm), (warm, rendered),
+                         (warm, damaged),
+                         (warm, root / 'missing.gbk'), (corrupt, guitar)):
+            invoke('rebind', source, output, old, new, reject=True)
+            if output.exists():
+                raise AssertionError('Failed replacement wrote a session')
+        invoke('rebind', source, source, warm, guitar, reject=True)
+        invoke('rebind', source, output, warm, guitar)
+        invoke('check', output, guitar)
+        invoke('check', output, warm, reject=True)
+        result = json.loads(output.read_text())
+        result['graphs'][0]['modules'][0]['config']['bank'] = asset
+        if result != spec or source.read_text() != original:
+            raise AssertionError('Unexpected changes to session settings')
+        invoke('rebind', source, output, warm, guitar, reject=True)
     subprocess.run([sys.argv[1], warm, guitar, root / 'custom.json'],
                    check=True, timeout=90)
 

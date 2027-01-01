@@ -8,6 +8,7 @@
 
 #include <filesystem>
 #include <memory>
+#include <string>
 #include <vector>
 
 namespace grafite::corda {
@@ -33,6 +34,9 @@ inline constexpr char instrument_type[] = "corda.instrument";
 class SessionSlot {
 public:
     void replace(const session::ModuleCatalog& catalog, session::SessionDefinition definition);
+    /// Rebuild a stopped, single-instrument session with a registered bank.
+    /// Preserve the source definition and runtime on failure.
+    void replace_bank(const session::ModuleCatalog& catalog, std::string bank_id);
     void open(const session::ModuleCatalog& catalog, const std::filesystem::path& path);
     void save(const std::filesystem::path& path) const;
     [[nodiscard]] session::BuiltSession& current() const;

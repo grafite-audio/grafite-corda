@@ -129,6 +129,25 @@ void SessionSlot::replace(const session::ModuleCatalog& catalog,
     entry_.swap(next);
 }
 
+void SessionSlot::replace_bank(const session::ModuleCatalog& catalog,
+                               std::string bank_id)
+{
+    if (!entry_) throw std::logic_error("No Corda session");
+    if (bank_id.empty()) throw std::invalid_argument("Missing bank identity");
+    auto candidate = entry_->definition;
+    session::ModuleDefinition* player = nullptr;
+    for (auto& graph : candidate.graphs) {
+        for (auto& module : graph.modules) {
+            if (module.type != instrument_type) continue;
+            if (player) throw std::invalid_argument("Ambiguous Corda instrument");
+            player = &module;
+        }
+    }
+    if (!player) throw std::invalid_argument("No Corda instrument");
+    player->config.at("bank") = std::move(bank_id);
+    replace(catalog, std::move(candidate));
+}
+
 void SessionSlot::open(const session::ModuleCatalog& catalog,
                        const std::filesystem::path& path)
 {
