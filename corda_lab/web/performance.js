@@ -58,6 +58,7 @@ function outputMeter(endpoint, currentOwner) {
   let maxima = {}, pending = false, last = 0, timer = null, generation = 0;
 
   function reset() {
+    generation++;  // Ignore any read started before Reset peaks.
     maxima = {};
     for (const key of fields) rows[key][2].textContent = "—";
   }
@@ -96,7 +97,6 @@ function outputMeter(endpoint, currentOwner) {
     } finally { pending = false; }
   }
   function stop() {
-    generation++;
     if (timer !== null) clearInterval(timer);
     timer = null;
     reset();
@@ -167,7 +167,7 @@ function performanceKeyboard(info) {
       const tokens = new Map();
       for (const m of pitches) {
         if (held.has(m)) continue;
-        press(m, Number($("velocity").value) / 127);
+        press(m, Number($("velocity").value) / 127, true);
         tokens.set(m, held.get(m));
       }
       if (!tokens.size) return;

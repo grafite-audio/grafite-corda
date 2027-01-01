@@ -49,6 +49,13 @@ gain reduction before host protection. The local launcher supplies a
 private telemetry channel. Native measurements and simulated UI tests
 are available. Live browser and hardware qualification remain open.
 
+## C15–C18 consolidation
+
+Manual keyboard strikes now take over a timed audition. Peak reset
+ignores a read already in flight. These cases have regression tests.
+The remaining local integration and listening checks are listed in
+[STATUS](STATUS.md). Keep the C14 startup gain until listening feedback.
+
 ## Proposed next work
 
 - **Performance controls and device qualification.** Confirm the new

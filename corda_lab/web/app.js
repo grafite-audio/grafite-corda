@@ -296,9 +296,12 @@ const scheduleRecalculation = debounce(recalculate, 200);
 const held = new Map();
 const pedal = () => $("pedal").checked;
 
-async function press(m, force = P.force / 100) {
-  if ((!player && !ctx) || (player && !player.connected()) || held.get(m)?.down) return;
-  const t = {down: true, voice: null};
+async function press(m, force = P.force / 100, audition = false) {
+  if ((!player && !ctx) || (player && !player.connected())) return;
+  // A manual strike takes ownership from a timed audition of the same key.
+  if (!audition && held.get(m)?.audition) releaseKey(m);
+  if (held.get(m)?.down) return;
+  const t = {down: true, voice: null, audition};
   held.set(m, t);
   keys.get(m).classList.add("held");
   if (player) return player.send([144, m, clamp(Math.round(force * 127), 1, 127)]);

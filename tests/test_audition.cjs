@@ -63,6 +63,17 @@ async function run() {
   env.midiMessage("test", [128, 60, 0]);
   await tick();
   assert.deepEqual(sent.at(-1).messages, [[128, 60, 0]]);
+  get("middle-test").onclick();
+  await tick();
+  await env.press(60, 0.5);
+  await tick();
+  assert.deepEqual(sent.at(-1).messages, [[128, 60, 0], [144, 60, 64]]);
+  release();
+  await tick();
+  assert.equal(get("notes").textContent, "C4");
+  env.releaseKey(60);
+  await tick();
+  assert.deepEqual(sent.at(-1).messages, [[128, 60, 0]]);
   console.log("All 12 UI strikes, releases, simulated CC7 and MIDI retrigger passed");
 }
 run().catch(e => { console.error(e); process.exitCode = 1; });

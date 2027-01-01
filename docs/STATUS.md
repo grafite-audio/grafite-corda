@@ -19,6 +19,20 @@ Work on develop. Keep main unchanged until explicit consolidation.
    and CC7 behavior. Compare Web MIDI with direct MIDI at matched gain.
    Treat the subtractive synth as a separate calibration task.
 
+## C15–C18 consolidation
+
+- GitHub revisions for C15 through C18 are ffe31c5, 5258f11, 71e12c1
+  and 58886c0. Each tree matches the corresponding local revision
+  referenced in the earlier checkpoints below.
+- A manual strike now takes over a timed audition of the same key.
+  Resetting the peak display discards pending pre-reset readings.
+  Both regressions were reproduced and covered by automated tests.
+- The full offline suite, five native tests, seven GRAFITE tests,
+  null daemon checks and all twelve audition strikes passed.
+  This environment denied localhost binding. HTTP tests and the
+  CoreAudio listening trial remain open on the Mac. Test the panel
+  without MIDI first, then check the Axiom 49 separately.
+
 ## C18 Performance metering
 
 - Baseline Corda cbcb5b5, GRAFITE 1d4f0fc. Corda changes only.

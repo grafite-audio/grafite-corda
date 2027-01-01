@@ -39,6 +39,11 @@ async function check() {
   assert.equal($("now-right").textContent, "—");
   $("reset-peaks").onclick();
   assert.equal($("max-right").textContent, "—");
+  levels = {left: -5, right: -7, reduction: 2};
+  const previous = tick();
+  $("reset-peaks").onclick();
+  await previous;
+  assert.equal($("max-left").textContent, "—");
   failure = true;
   await tick();
   meter.stop();
