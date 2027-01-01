@@ -11,6 +11,8 @@ node --check corda_lab/web/performance.js
 node tests/test_performance.cjs
 node tests/test_audition.cjs
 node tests/test_picker.cjs
+node tests/test_meter.cjs
+"$python" audit/test_meter.py -v
 "$python" audit/test_picker.py -v
 "$python" audit/test_preview.py -v
 "$python" audit/preview_scan.py --jobs "${CORDA_JOBS:-2}" \

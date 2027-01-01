@@ -3,7 +3,6 @@
 
 import argparse
 from contextlib import contextmanager
-import os
 from pathlib import Path
 import signal
 import subprocess
@@ -13,6 +12,7 @@ import webbrowser
 
 from bank import Bank
 from bank_picker import Picker
+from output_meter import meter_link
 import corda_app as app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,12 +32,11 @@ def running(bank, backend):
         name = Bank(bank).info['name']
         command = [daemon, f'--session={session}', f'--corda-bank={bank}',
                    f'--backend={backend}', '--no-midi', '--listen=0']
-        env = os.environ.copy()
-        env.pop('GRAFITED_TOKEN', None)
-        with subprocess.Popen(command, env=env,
-                              start_new_session=True) as host:
+        with meter_link() as (reader, options), subprocess.Popen(
+                command, start_new_session=True, **options) as host:
             try:
-                bridge = Performance(connect(host), name, host.terminate)
+                bridge = Performance(connect(host), name, host.terminate,
+                                     reader)
                 try:
                     yield bridge, host
                 finally:

@@ -117,9 +117,25 @@
     <p id="bank-warning" role="status"></p>
   </section>
   <section id="player" hidden aria-label="Performance">
-    <div><p id="backend"></p><h2 id="bank-name"></h2>
+    <div class="instrument-summary"><div><p id="backend"></p><h2 id="bank-name"></h2>
       <p id="active-bank" hidden></p></div>
-    <div id="notes" aria-label="Held notes">—</div>
+    <div id="notes" aria-label="Held notes">—</div></div>
+    <section id="output-peaks" aria-label="Output meter" hidden>
+      <div class="peak-top"><h2>Output · dBFS</h2><span id="peak-state">Waiting</span>
+        <button id="reset-peaks" type="button">Reset peaks</button></div>
+      <div class="peak-grid">
+        <span></span><div class="peak-scale" aria-hidden="true"><span>−60</span><span>−48</span><span>−36</span><span>−24</span><span>−12</span><span>0</span></div>
+        <span>Now</span><span>Max</span>
+        <b>L</b><div class="peak-track"><i id="peak-left"></i></div>
+        <span id="now-left">—</span><span id="max-left">—</span>
+        <b>R</b><div class="peak-track"><i id="peak-right"></i></div>
+        <span id="now-right">—</span><span id="max-right">—</span>
+        <b title="Gain reduction">GR</b><div class="peak-track reduction"><i id="peak-reduction"></i></div>
+        <span id="now-reduction">—</span><span id="max-reduction">—</span>
+      </div>
+      <p>GR · Linked gain reduction · 0–12 dB</p>
+    </section>
+    </div>
     <div class="playing">
       <label class="volume-strip">Volume
         <input id="output-level" type="range" min="-49" max="12" value="-6" disabled>

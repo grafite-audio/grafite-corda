@@ -6,7 +6,7 @@ Work on develop. Keep main unchanged until explicit consolidation.
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C17](C17.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C18](C18.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
@@ -18,6 +18,23 @@ Work on develop. Keep main unchanged until explicit consolidation.
    [volume trial](C14.md) and record the preferred level, chord dynamics
    and CC7 behavior. Compare Web MIDI with direct MIDI at matched gain.
    Treat the subtractive synth as a separate calibration task.
+
+## C18 Performance metering
+
+- Baseline Corda cbcb5b5, GRAFITE 1d4f0fc. Corda changes only.
+  [C18](C18.md) records the signal tap, private transport, panel and
+  controlled full-bank six-note comparison. No gain or ceiling change.
+- Full offline regression suite, five native tests, seven GRAFITE tests
+  and both whitespace checks passed. The one-key Performance
+  fixture measured −29.1 and −32.1 dBFS with no reduction, within
+  0.06 dB of the channel buffers. The null daemon reported silence.
+  Offline meter ownership, sequence, timeout and display checks passed.
+- Loopback denied for seven lab and six live Performance tests.
+  Browser appearance, CoreAudio, physical MIDI and hosted CI unverified.
+- Next: rebuild and run the [C17 launch](C17.md) with loopback. Compare
+  the two instruments at matched velocity, check peak hold, release,
+  reset, bank change and reconnect. Record listening results before
+  changing defaults. Physical CC7 and latency remain separate.
 
 ## C17 instrument selection
 

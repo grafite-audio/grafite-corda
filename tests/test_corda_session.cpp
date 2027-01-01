@@ -75,6 +75,19 @@ void test(const std::filesystem::path& bank, const std::filesystem::path& other,
     check(catalog.provider_for(instrument_type)->id == "corda" &&
           catalog.registry().find("grafite.gain"), "Catalog composition");
     reject([&] { (void)register_provider(catalog, {bank}); });
+    // Check telemetry against samples leaving the actual Performance graph.
+    const auto performance = performance_session(ids[0], {48000, 512, 64});
+    SessionSlot audition;
+    audition.replace(catalog, performance);
+    const auto samples = render(audition, catalog, performance);
+    for (std::size_t channel = 0; channel < 2; ++channel) {
+        float maximum = 0;
+        for (std::size_t i = 0; i < 512; ++i) {
+            maximum = std::max(maximum, std::abs(samples[512 * channel + i]));
+        }
+        check(maximum > 0, "Empty performance channel");
+        std::cout << maximum << " ";
+    }
     auto definition = instrument_session(ids[0], {48000, 512, 64}, 2, 4, 0.25);
     SessionSlot slot;
     reject([&] { (void)slot.current(); });

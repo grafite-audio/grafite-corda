@@ -46,10 +46,78 @@ function chooseBank(info) {
   };
 }
 
-// Keep one request in flight. Batch chords and never replay uncertain notes.
+// Meter reads have no control sequence and cannot renew a keyboard lease.
+function outputMeter(endpoint, currentOwner) {
+  const panel = $("output-peaks");
+  const rows = {
+    left: [$("peak-left"), $("now-left"), $("max-left")],
+    right: [$("peak-right"), $("now-right"), $("max-right")],
+    reduction: [$("peak-reduction"), $("now-reduction"), $("max-reduction")]
+  };
+  const fields = Object.keys(rows);
+  let maxima = {}, pending = false, last = 0, timer = null, generation = 0;
+
+  function reset() {
+    maxima = {};
+    for (const key of fields) rows[key][2].textContent = "—";
+  }
+  function blank(label) {
+    $("peak-state").textContent = label;
+    for (const key of fields) {
+      rows[key][0].style.width = "0%";
+      rows[key][1].textContent = "—";
+    }
+  }
+  function draw(levels) {
+    const format = value => value === -Infinity ? "−∞" : value.toFixed(1);
+    $("peak-state").textContent = levels.reduction > 0 ? "Limiting" : "Live";
+    for (const key of fields) {
+      const value = levels[key] ?? -Infinity;
+      const ratio = key === "reduction" ? value / 12 : (60 + value) / 60;
+      rows[key][0].style.width = 100 * Math.max(0, Math.min(1, ratio)) + "%";
+      rows[key][1].textContent = format(value);
+      maxima[key] = Math.max(maxima[key] ?? -Infinity, value);
+      rows[key][2].textContent = format(maxima[key]);
+    }
+  }
+  async function poll() {
+    const owner = currentOwner(), epoch = generation;
+    if (!owner || pending) return;
+    pending = true;
+    try {
+      const result = await apiJson(endpoint, {action: "meter", owner}, AbortSignal.timeout(600));
+      if (epoch !== generation || owner !== currentOwner()) return;
+      if (result.levels) {
+        last = performance.now();
+        draw(result.levels);
+      } else if (performance.now() - last > 500) blank("Unavailable");
+    } catch {
+      if (epoch === generation) blank("Unavailable");
+    } finally { pending = false; }
+  }
+  function stop() {
+    generation++;
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    reset();
+    blank("Offline");
+  }
+  function start() {
+    stop();
+    panel.hidden = false;
+    last = performance.now();
+    blank("Waiting");
+    timer = setInterval(poll, 100);
+  }
+  $("reset-peaks").onclick = reset;
+  return {start, stop};
+}
+
+// Keep one control request in flight. Batch chords and never replay uncertain notes.
 function performanceKeyboard(info) {
   const endpoint = "/api/performance";
   let owner = null, sequence, busy = false, pending = [], reset = false;
+  let meter = null;
   const connect = $("connect-player");
   const level = $("output-level");
   const stop = $("stop-bank");
@@ -61,6 +129,7 @@ function performanceKeyboard(info) {
       if (!owner) return;
       const session = owner;
       owner = null;
+      meter?.stop();
       pending = [];
       clear();
       stop.disabled = true;
@@ -146,6 +215,7 @@ function performanceKeyboard(info) {
         body: JSON.stringify({action: "disconnect", owner})}).catch(() => {});
     }
     owner = null;
+    meter?.stop();
     nextGain = null;
     stop.disabled = true;
     enableTrials(false);
@@ -197,6 +267,10 @@ function performanceKeyboard(info) {
     try {
       const result = await apiJson(endpoint, {action: "connect", instance: info.instance}, AbortSignal.timeout(2500));
       owner = result.owner;
+      if (result.meter) {
+        meter ??= outputMeter(endpoint, () => owner);
+        meter.start();
+      }
       showLevel(result.gain > 0 ? Math.round(20 * Math.log10(result.gain)) : -49);
       stop.disabled = false;
       enableTrials(true);

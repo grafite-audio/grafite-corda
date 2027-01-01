@@ -49,7 +49,10 @@ std::vector<Strike> score(const char* path)
 
 void test_peak_limiter()
 {
-    PeakLimiter limiter;
+    auto meter = std::make_shared<PeakMeter>();
+    PeakLimiter limiter(meter);
+    std::array<float, 3> reading{};
+    check(!meter->take(reading), "Spurious meter sample");
     limiter.prepare({48000, 4, 16});
     std::array<float, 8> in{0.25f, 4, 0, 0, -0.5f, -2, 0, 0};
     std::array<float, 8> out{};
@@ -61,6 +64,9 @@ void test_peak_limiter()
         tracking = false;
     };
     render();
+    check(meter->take(reading) && std::abs(reading[0] - 0.89f) < 0.0002f &&
+          reading[1] == 0.5f && std::abs(reading[2] - 0.2225f) < 0.0001f,
+          "Left peak, independent right peak or reduction incorrect");
     check(out[0] == in[0] && out[4] == in[4], "Low signal changed");
     check(out[1] == 0.89f && out[5] == -0.445f, "Linked peak attenuation");
     in.fill(0.25f);
@@ -73,6 +79,11 @@ void test_peak_limiter()
     limiter.reset();
     in.fill(0.125f);
     render();
+    check(meter->take(reading) && reading[0] == 0.125f &&
+          std::abs(reading[1] - 0.89f) < 0.0002f &&
+          std::abs(reading[2] - 0.11125f) < 0.0001f,
+          "Lost peak or reduction between meter reads");
+    check(!meter->take(reading), "Stale meter data");
     check(in == out && !allocations && !frees, "Reset or allocation failure");
 }
 

@@ -220,3 +220,30 @@ body.performance { overflow: auto; height: auto; }
 #bank-warning:not(:empty) { margin-top: 16px; color: var(--amber); }
 #active-bank { margin: 4px 0 12px; }
 #bank-name { overflow-wrap: anywhere; }
+
+.instrument-summary {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(340px, 42%);
+  gap: 12px 24px; align-items: center; margin-bottom: 16px;
+}
+#output-peaks {
+  background: var(--field); border: 1px solid var(--edge);
+  border-radius: 6px; padding: 10px 14px; min-width: 0;
+}
+.peak-top { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.peak-top h2 { font-size: 11px; letter-spacing: .07em; }
+#peak-state { color: var(--amber); font-size: 11px; }
+#reset-peaks { margin-left: auto; font-size: 11px; padding: 3px 7px; }
+.peak-grid {
+  display: grid; grid-template-columns: 2ch 1fr 5.5ch 5.5ch; align-items: center;
+  gap: 5px 9px; margin: 6px 0; font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.peak-grid > span { text-align: right; }
+.peak-grid > span:nth-child(-n+4), .peak-scale, #output-peaks p { font-size: 10px; color: var(--muted); }
+.peak-scale { display: flex; justify-content: space-between; }
+.peak-track { height: 8px; border-radius: 2px; overflow: hidden; background: var(--edge); }
+.peak-track i { display: block; height: 100%; width: 0; background: var(--green); }
+.reduction i { background: var(--amber); }
+@media (max-width: 760px) {
+  .instrument-summary { grid-template-columns: minmax(0, 1fr); }
+  .peak-grid { gap: 5px; }
+}

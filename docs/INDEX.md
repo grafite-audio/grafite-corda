@@ -3,6 +3,7 @@
 Start with the [rolling checkpoint](STATUS.md) and [contributor guide](../AGENTS.md).
 
 - [Implemented features and planned work](ROADMAP.md)
+- [C18 stereo peaks and gain reduction](C18.md)
 - [C17 Performance instrument selector](C17.md)
 - [C16 stopped bank replacement and persistence](C16.md)
 - [C15 audition without a controller](C15.md)

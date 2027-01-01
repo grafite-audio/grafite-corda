@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import math
+import os
 from pathlib import Path
 import struct
 import subprocess
@@ -13,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'corda_lab'))
 
 from candidate import Candidate
+from output_meter import meter_link, read_meter
 import corda_app as app
 import engine
 
@@ -93,8 +96,19 @@ def check(root):
         if result != spec or source.read_text() != original:
             raise AssertionError('Unexpected changes to session settings')
         invoke('rebind', source, output, warm, guitar, reject=True)
-    subprocess.run([sys.argv[1], warm, guitar, root / 'custom.json'],
-                   check=True, timeout=90)
+    with meter_link() as (reader, options):
+        result = subprocess.run(
+            [sys.argv[1], warm, guitar, root / 'custom.json'],
+            check=True, timeout=90, capture_output=True, text=True, **options)
+        levels = read_meter(reader)
+    if os.name == 'posix':
+        left, right = map(float, result.stdout.split())
+        if not levels or levels['reduction'] != 0:
+            raise AssertionError(('Missing or unexpected reduction', levels))
+        for key, peak in [('left', left), ('right', right)]:
+            if abs(levels[key] - 20 * math.log10(peak)) > 0.06:
+                raise AssertionError((key, peak, levels))
+        print('Performance sample peak parity', levels)
 
 
 if __name__ == '__main__':

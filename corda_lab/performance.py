@@ -5,6 +5,7 @@ import threading
 import time
 
 import grafite_client as sdk
+from output_meter import read_meter
 
 
 def connect(process):
@@ -67,7 +68,8 @@ def valid_message(data):
 class Performance:
     """Serialize a single SDK stream and expire abandoned keyboard leases."""
 
-    def __init__(self, client, bank, terminate):
+    def __init__(self, client, bank, terminate, meter=None):
+        self.meter = meter
         self.client = client
         self.terminate = terminate
         status = client.status()
@@ -154,9 +156,19 @@ class Performance:
                 self.owner = secrets.token_hex(16)
                 self.sequence = 1
                 self.deadline = time.monotonic() + 3
-                return dict(owner=self.owner, gain=gain)
+                read_meter(self.meter)  # Discard data from a previous lease.
+                self.last_meter = time.monotonic()
+                return dict(owner=self.owner, gain=gain,
+                            meter=self.meter is not None)
             if not self.owner or data.get('owner') != self.owner:
                 raise ValueError('Keyboard disconnected')
+            if action == 'meter':
+                # Read-only. Do not refresh the lease or consume a sequence.
+                now = time.monotonic()
+                paused = now - self.last_meter > 0.5
+                self.last_meter = now
+                levels = read_meter(self.meter)
+                return dict(levels=None if paused else levels)
             if action == 'disconnect':
                 self._release()
                 return {}

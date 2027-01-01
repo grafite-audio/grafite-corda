@@ -7,6 +7,7 @@
 #include <grafite/session/session_file.hpp>
 
 #include "peak_limiter.hpp"
+#include "meter_sender.hpp"
 
 #include <map>
 
@@ -66,7 +67,9 @@ std::vector<std::string> register_provider(
         std::move(descriptor), std::move(factory),
         {instrument_type, {1, 0}, {}, {"audio"}, {"midi"}, {}}}, {
         {"corda.peak_limiter", "Corda stereo peak limiter", {}},
-        [](const ModuleConfig&) { return std::make_unique<PeakLimiter>(); },
+        [meter = performance_meter()](const ModuleConfig&) {
+            return std::make_unique<PeakLimiter>(meter);
+        },
         {"corda.peak_limiter", {1, 0}, {"audio"}, {"audio"}, {}, {}}}});
     return ids;
 }

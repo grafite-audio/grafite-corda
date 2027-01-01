@@ -1,4 +1,4 @@
-"""Verify bank replacement across real grafited starts without sockets."""
+"""Verify bank replacement across real grafited starts without a network listener."""
 
 import json
 from pathlib import Path
@@ -7,19 +7,25 @@ import sys
 import tempfile
 
 from test_daemon import ROOT, engine, make_bank
+from output_meter import meter_link, read_meter
 
 
 def run_host(daemon, session, bank, saved, reject=False):
     args = [daemon, '--backend=null', '--no-listen', '--no-midi',
             '--seconds=1', f'--session={session}', f'--corda-bank={bank}',
             f'--save-session={saved}']
-    result = subprocess.run(args, capture_output=True, text=True, timeout=30)
+    with meter_link() as (reader, options):
+        result = subprocess.run(args, capture_output=True, text=True,
+                                timeout=30, **options)
+        levels = read_meter(reader)
     log = result.stdout + result.stderr
     if reject:
         if result.returncode <= 0 or saved.exists():
             raise AssertionError(log)
     elif result.returncode or 'healthy=1' not in log or not saved.is_file():
         raise AssertionError(log)
+    if not reject and levels != dict(left=None, right=None, reduction=0):
+        raise AssertionError(('Expected metered digital silence', levels))
 
 
 def check(root, daemon, tool):

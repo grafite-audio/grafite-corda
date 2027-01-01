@@ -20,6 +20,7 @@ and [choose an instrument](docs/C17.md) from the browser. Warm Grand
 and Guitar are prepared on demand. You can also play local Lab exports.
 [Performance volume](docs/C14.md) starts 20 dB higher than C13.
 Lower the monitoring level before the first note.
+[Monitor stereo peaks and limiter reduction](docs/C18.md) during playback.
 [Audition notes and a chord](docs/C15.md) without a MIDI controller.
 
 [Listen to Yamaha C5 and Corda side by side](examples/acoustics/README.md)

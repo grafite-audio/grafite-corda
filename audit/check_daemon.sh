@@ -19,6 +19,8 @@ cmake --build "$build" --config Release --target grafited --parallel 4
 "${PYTHON:-python3}" -B tests/test_stopped_bank.py "$build/grafited" \
     develop/output/grafite-node/corda_session
 if [ "${2:-}" = --offline ]; then
+    PYTHONPATH="$host/python" "${PYTHON:-python3}" -B \
+        tests/test_performance.py MeterAccessTests -v
     git diff --check
     git diff --cached --check
     echo "ALL OFFLINE DAEMON CHECKS PASSED"

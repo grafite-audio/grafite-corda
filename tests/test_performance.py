@@ -2,16 +2,50 @@
 
 import http.client
 import json
+import os
+import struct
 from pathlib import Path
 import tempfile
 import threading
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from test_daemon import ROOT, make_bank
 import perform
 import performance
+from output_meter import meter_link
+
+
+class MeterAccessTests(unittest.TestCase):
+    def test_owner_and_sequence(self):
+        client = Mock()
+        client.capabilities.idle_timeout_ns = 10000000000
+        with meter_link() as (reader, options), patch.object(
+                performance, 'volume_parameter',
+                return_value=Mock(requested=1)):
+            bridge = performance.Performance(client, 'Test', Mock(), reader)
+            with patch.object(bridge, '_reset'):
+                try:
+                    connected = bridge.request(dict(action='connect'))
+                    owner = connected['owner']
+                    self.assertTrue(connected['meter'])
+                    deadline = bridge.deadline
+                    fd, = options['pass_fds']
+                    os.write(fd, struct.pack('=fff', 0.25, 0.5, 0.5))
+                    with self.assertRaises(ValueError):
+                        bridge.request(dict(action='meter', owner='other'))
+                    request = dict(action='meter', owner=owner)
+                    self.assertEqual(bridge.request(request)['levels'], dict(
+                        left=-12.0, right=-6.0, reduction=6.0))
+                    self.assertEqual(bridge.deadline, deadline)
+                    bridge.last_meter -= 1
+                    os.write(fd, struct.pack('=fff', 0.25, 0.5, 0.5))
+                    self.assertIsNone(bridge.request(request)['levels'])
+                    bridge.request(dict(action='heartbeat', owner=owner,
+                                        sequence=1))
+                finally:
+                    bridge.close()
 
 
 class BridgeTests(unittest.TestCase):

@@ -42,12 +42,19 @@ export discovery, a remembered choice and an owner-controlled stop and
 restart. Direct --bank launches remain available. Full loopback and
 manual browser checks are pending.
 
+## C18 output metering
+
+[Performance metering](C18.md) reports stereo sample peaks and linked
+gain reduction before host protection. The local launcher supplies a
+private telemetry channel. Native measurements and simulated UI tests
+are available. Live browser and hardware qualification remain open.
+
 ## Proposed next work
 
 - **Performance controls and device qualification.** Confirm the new
   level on Mac speakers, assess peak reduction and compare Web MIDI
   with direct native MIDI at matched levels. Measure latency. Consider
-  an output meter and voicing controls with clear
+  voicing controls with clear
   distinctions between live changes and bank preparation.
 - **Host and device qualification.** Verify routing and performance on
   real hardware after the offline session round trip.
