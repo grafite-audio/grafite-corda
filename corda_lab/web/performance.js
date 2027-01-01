@@ -7,6 +7,44 @@ function performanceKeyboard(info) {
   const connect = $("connect-player");
   const level = $("output-level");
   let nextGain = null;
+  const probes = {bass: [36], middle: [60], high: [84],
+    chord: [36, 43, 48, 52, 55, 60]};
+  let trial = null;
+  function finishTrial() {
+    if (!trial) return;
+    clearTimeout(trial.timer);
+    trial.button.classList.remove("sounding");
+    // A real key may already have retriggered the same pitch.
+    for (const [m, token] of trial.tokens) {
+      if (token && held.get(m) === token) releaseKey(m);
+    }
+    trial = null;
+  }
+  function enableTrials(enabled) {
+    for (const name of Object.keys(probes)) $(name + "-test").disabled = !enabled;
+  }
+  for (const [name, pitches] of Object.entries(probes)) {
+    const button = $(name + "-test");
+    button.onclick = () => {
+      if (!owner) return;
+      finishTrial();
+      const tokens = new Map();
+      for (const m of pitches) {
+        if (held.has(m)) continue;
+        press(m, Number($("velocity").value) / 127);
+        tokens.set(m, held.get(m));
+      }
+      if (!tokens.size) return;
+      button.classList.add("sounding");
+      trial = {button, tokens, timer: setTimeout(finishTrial, 700)};
+    };
+  }
+  for (const [name, velocity] of Object.entries({soft: 40, medium: 86, hard: 127})) {
+    $(name + "-test").onclick = () => {
+      $("velocity").value = velocity;
+      $("velocity").oninput();
+    };
+  }
   function showLevel(db) {
     level.value = db;
     const label = db < -48 ? "Mute" : (db > 0 ? "+" : "") + db + " dB";
@@ -23,6 +61,7 @@ function performanceKeyboard(info) {
   $("unity").onclick = () => volume(0);
   const clear = () => {
     held.clear();
+    finishTrial();
     pressed.clear();
     midi.note.clear();
     $("pedal").checked = false;
@@ -41,6 +80,7 @@ function performanceKeyboard(info) {
     }
     owner = null;
     nextGain = null;
+    enableTrials(false);
     level.disabled = $("unity").disabled = true;
     clear();
     pending = [];
@@ -90,6 +130,7 @@ function performanceKeyboard(info) {
       const result = await apiJson(endpoint, {action: "connect"}, AbortSignal.timeout(2500));
       owner = result.owner;
       showLevel(result.gain > 0 ? Math.round(20 * Math.log10(result.gain)) : -49);
+      enableTrials(true);
       level.disabled = $("unity").disabled = false;
       sequence = 1;
       connect.hidden = true;

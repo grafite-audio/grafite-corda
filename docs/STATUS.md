@@ -1,20 +1,41 @@
 # Development checkpoint
 
-Updated 2026-12-31. This is the rolling acceptance record for Corda.
+Updated 2027-01-01. This is the rolling acceptance record for Corda.
 Work on develop. Keep main unchanged until explicit consolidation.
 
 ## Resume here
 
 1. Check `git status -sb` and `git log -1 --oneline` on develop. Read
-   [ROADMAP](ROADMAP.md), [C14](C14.md) and [INTEGRATION](INTEGRATION.md).
+   [ROADMAP](ROADMAP.md), [C15](C15.md) and [INTEGRATION](INTEGRATION.md).
 2. Run `./audit/check_all.sh && ./audit/check_native.sh && git diff --check`.
    Set PYTHON to an interpreter containing NumPy. See [C2](C2.md) for dependencies.
 3. Run `./audit/check_daemon.sh ../grafite` with the pinned checkout
    described in [C10](C10.md). Keep generated files under develop/output/.
-4. Lower the monitoring level before starting CoreAudio. Repeat the
+4. With the prepared default bank run `python3 -B audit/check_audition.py`.
+   Lower the monitoring level before starting CoreAudio. Try the
+   [audition panel](C15.md) without MIDI. When available repeat the
    [volume trial](C14.md) and record the preferred level, chord dynamics
    and CC7 behavior. Compare Web MIDI with direct MIDI at matched gain.
    Treat the subtractive synth as a separate calibration task.
+
+## C15 controller-free audition
+
+- Baseline Corda ea7dbbf and pinned GRAFITE 1d4f0fc. Performance only.
+  [C15](C15.md) documents controls, release ownership and offline levels.
+- The five native tests and seven GRAFITE node/session tests passed.
+  Node tests cover overlapping trials, retriggers, blur and disconnect.
+  All twelve offline strikes had stereo signal and increasing RMS within
+  each group. Full offline suite passed, including all 14 lab tests
+  with in-memory HTTP handling. The simulated page exercised the actual
+  scripts for all strikes and releases, CC7 and MIDI retrigger ownership.
+  Both working tree and staged whitespace checks passed.
+- Local HTTP binding was denied before seven lab application tests and
+  the daemon capture could run. Repeat the lab and daemon suites with
+  loopback available. Browser, CoreAudio, hardware CC7, direct MIDI
+  latency and hosted CI remain unverified for this change.
+- Next software task while hardware is unavailable: check stopped bank
+  replacement and persistence independently of live playback. Keep
+  Mezzoforte deferred until Corda and the synth are complete.
 
 ## C14 acceptance
 

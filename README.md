@@ -18,6 +18,7 @@ and authenticated HTTP v2 commands. Launch the [performance keyboard](docs/C13.m
 to play a prepared bank through grafited from the browser.
 [Performance volume](docs/C14.md) starts 20 dB higher than C13.
 Lower the monitoring level before the first note.
+[Audition notes and a chord](docs/C15.md) without a MIDI controller.
 
 [Listen to Yamaha C5 and Corda side by side](examples/acoustics/README.md)
 or read the [acoustic comparison](docs/C7.md). Recording credits and

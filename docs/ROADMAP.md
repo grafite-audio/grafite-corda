@@ -23,6 +23,12 @@ moves between planned, implemented and verified states.
 | [C13 performance](C13.md) | Browser keyboard, Web MIDI forwarding, dedicated daemon, single tab and disconnect recovery | Prepared 48 kHz impulse banks. Mac and external MIDI playback confirmed |
 | [C14 volume](C14.md) | Live stereo volume, Web MIDI CC7, smoothed gain and linked peak limiter | Digital levels verified. Speaker and controller feedback pending |
 
+## C15 audition
+
+[Controller-free audition](C15.md) provides three registers, a six-note
+chord and velocity presets. Offline strike dynamics are verified on the
+default prepared bank. Listening and physical controller checks remain open.
+
 ## Proposed next work
 
 - **Performance controls and device qualification.** Confirm the new

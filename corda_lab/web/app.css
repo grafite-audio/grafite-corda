@@ -194,3 +194,8 @@ body.performance { overflow: auto; height: auto; }
 #output-level { width: clamp(130px, 21vw, 320px); accent-color: var(--amber); }
 #level-db { color: var(--amber); min-width: 6ch; font-variant-numeric: tabular-nums; }
 #unity { margin-right: 12px; }
+
+.audition { gap: 8px; margin: 18px 0 12px; }
+.audition strong { margin-right: 4px; }
+.audition span { margin-left: 12px; color: var(--muted); }
+.audition button.sounding { background: var(--amber); color: var(--bg); }

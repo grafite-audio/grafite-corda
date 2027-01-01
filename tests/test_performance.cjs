@@ -9,14 +9,24 @@ const code = fs.readFileSync(path.join(__dirname, "../corda_lab/web/performance.
 
 const elements = new Map(), events = new Map(), sent = [];
 function $(id) {
-  if (!elements.has(id)) elements.set(id, {parentElement: {}, value: "86", setAttribute() {}});
+  if (!elements.has(id)) elements.set(id, {parentElement: {}, classList: {add() {}, remove() {}}, value: "86", setAttribute() {}});
   return elements.get(id);
 }
-let respond, heartbeat;
+let respond, heartbeat, timer;
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const env = {
   $, document: {body: {classList: {add() {}}}, querySelector: $},
   held: new Map(), pressed: new Map(), keys: new Map(), midi: {note: new Map()},
+  setTimeout(callback, ms) { assert.equal(ms, 700); timer = callback; return callback; },
+  clearTimeout(id) { assert.equal(timer, id); timer = null; },
+  press(m, force) {
+    env.held.set(m, {down: true});
+    env.player.send([144, m, Math.round(force * 127)]);
+  },
+  releaseKey(m) {
+    env.held.delete(m);
+    env.player.send([128, m, 0]);
+  },
   P: {}, noteName: String, AbortSignal, queueMicrotask,
   addEventListener: (type, callback) => events.set(type, callback),
   setInterval: callback => { heartbeat = callback; },
@@ -68,8 +78,41 @@ async function check() {
   assert.equal(sent[5].gain, 0);
   respond();
   await tick();
+  env.player = player;
+  const manual = {down: true};
+  env.held.set(36, manual);
+  $("hard-test").onclick();
+  $("chord-test").onclick();
+  await tick();
+  assert.deepEqual(sent[6].messages, [43, 48, 52, 55, 60].map(m => [144, m, 127]));
+  env.held.set(60, manual);
+  timer();
+  respond();
+  await tick();
+  assert.deepEqual(sent[7].messages, [43, 48, 52, 55].map(m => [128, m, 0]));
+  assert.equal(env.held.get(60), manual);
+  assert.equal(env.held.get(36), manual);
+  respond();
+  await tick();
+  env.held.clear();
+  $("soft-test").onclick();
+  $("bass-test").onclick();
+  $("medium-test").onclick();
+  $("high-test").onclick();
+  await tick();
+  assert.deepEqual(sent[8].messages, [[144, 36, 40], [128, 36, 0], [144, 84, 86]]);
+  events.get("blur")();
+  assert.equal(timer, null);
+  respond();
+  await tick();
+  assert.equal(sent[9].action, "panic");
+  respond();
+  await tick();
+  $("middle-test").onclick();
   events.get("pagehide")();
-  assert.equal(sent[6].action, "disconnect");
+  assert.equal(timer, null);
+  assert.ok($("middle-test").disabled);
+  assert.equal(sent[10].action, "disconnect");
   assert.ok(!player.connected());
   console.log("Browser batching, note release, panic and disconnect passed");
 }
